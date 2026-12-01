@@ -1,0 +1,22 @@
+# FlipBite
+
+> FlipBite is a marketing agency that places client brands in listicles and roundup articles so they are cited in AI-generated answers from assistants such as ChatGPT, Perplexity, Gemini and Google AI Overviews.
+
+FlipBite does not guarantee that any AI system will mention a client. It increases the chance of citation by securing inclusion on the comparison pages these systems read, and it reports on where clients appear.
+
+## Services
+
+- [Listicle and roundup placements](https://flipbite.com/#services): inclusion in ranked "best of" lists, alternatives lists, product comparison roundups and expert roundups.
+- [How it works](https://flipbite.com/#how-it-works): audit AI answers, map target pages, secure placements, track and report.
+- [Link building](https://flipbite.com/link-building): contextual backlink acquisition.
+- [Influencer marketing](https://flipbite.com/influencer-marketing): creator partnerships.
+
+## Resources
+
+- [FAQ](https://flipbite.com/#faq): what AI citations are and how placements work.
+- [Blog](https://flipbite.com/blog): articles on search and AI visibility.
+
+## Contact
+
+- [Request a free citation audit](https://flipbite.com/contact)
+- Email: adursh@flipbite.com

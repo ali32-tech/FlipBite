@@ -2,4 +2,33 @@ User-agent: *
 Allow: /
 Disallow: /flipbite-blog-admin-313/
 
+# AI search and assistant crawlers: explicitly welcome so FlipBite can be cited
+User-agent: GPTBot
+Allow: /
+Disallow: /flipbite-blog-admin-313/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /flipbite-blog-admin-313/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /flipbite-blog-admin-313/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /flipbite-blog-admin-313/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /flipbite-blog-admin-313/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /flipbite-blog-admin-313/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /flipbite-blog-admin-313/
+
 Sitemap: https://flipbite.com/sitemap.xml
