@@ -8,6 +8,8 @@ $baseUrl = 'https://flipbite.com';
 $staticPages = [
     ['path' => '/', 'priority' => '1.0'],
     ['path' => '/blog', 'priority' => '0.8'],
+    ['path' => '/listicles', 'priority' => '0.9'],
+    ['path' => '/roundups', 'priority' => '0.9'],
     ['path' => '/link-building', 'priority' => '0.7'],
     ['path' => '/influencer-marketing', 'priority' => '0.7'],
     ['path' => '/contact', 'priority' => '0.6'],

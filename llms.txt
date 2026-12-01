@@ -6,7 +6,8 @@ FlipBite does not guarantee that any AI system will mention a client. It increas
 
 ## Services
 
-- [Listicle and roundup placements](https://flipbite.com/#services): inclusion in ranked "best of" lists, alternatives lists, product comparison roundups and expert roundups.
+- [Listicle placements](https://flipbite.com/listicles): inclusion in ranked "best of" lists, alternatives lists and use-case lists.
+- [Roundup placements](https://flipbite.com/roundups): features in product comparison roundups, expert opinion roundups and periodic best-of summaries.
 - [How it works](https://flipbite.com/#how-it-works): audit AI answers, map target pages, secure placements, track and report.
 - [Link building](https://flipbite.com/link-building): contextual backlink acquisition.
 - [Influencer marketing](https://flipbite.com/influencer-marketing): creator partnerships.
