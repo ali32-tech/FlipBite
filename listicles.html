@@ -120,37 +120,22 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style type="text/tailwindcss">
     @theme { --font-sans: 'Inter', sans-serif; }
-      
-      /* Core Animations */
-      .fade-in-up { animation: fadeInUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(30px); }
-      .fade-in-down { animation: fadeInDown 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(-20px); }
-      .float-slow { animation: float 6s ease-in-out infinite; }
-      .float-fast { animation: float 4s ease-in-out infinite; }
-      .pulse-glow { animation: pulseGlow 4s ease-in-out infinite alternate; }
-      
-      .delay-100 { animation-delay: 100ms; }
-      .delay-200 { animation-delay: 200ms; }
-      .delay-300 { animation-delay: 300ms; }
-      .delay-500 { animation-delay: 500ms; }
-
-      @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
-      @keyframes fadeInDown { to { opacity: 1; transform: translateY(0); } }
-      @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
-      @keyframes pulseGlow { 0% { opacity: 0.3; transform: scale(1); } 100% { opacity: 0.6; transform: scale(1.1); } }
-      
-      /* Custom utilities */
-      .glass-card {
-        background: rgba(255, 255, 255, 0.85);
-        backdrop-filter: blur(20px);
-        -webkit-backdrop-filter: blur(20px);
-        border: 1px solid rgba(16, 185, 129, 0.15);
-      }
-    </style>
+    html { scroll-behavior: smooth; }
+    .fade-in-up { animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(16px); }
+    .fade-in-down { animation: fadeInDown 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(-16px); }
+    .delay-100 { animation-delay: 100ms; }
+    .delay-200 { animation-delay: 200ms; }
+    .delay-300 { animation-delay: 300ms; }
+    .delay-500 { animation-delay: 500ms; }
+    @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeInDown { to { opacity: 1; transform: translateY(0); } }
+    @media (prefers-reduced-motion: reduce) { .fade-in-up, .fade-in-down { animation: none; opacity: 1; transform: none; } html { scroll-behavior: auto; } }
+  </style>
   <link rel="icon" type="image/png" href="/flipbite-logo.png">
 </head>
 
 <body
-  class="bg-[#fafafa] font-sans antialiased text-[#0f172a] overflow-x-hidden selection:bg-[#10B981] selection:text-white">
+  class="bg-white font-sans antialiased text-[#0f172a] overflow-x-hidden selection:bg-[#10B981] selection:text-white">
 
   <!-- Navbar -->
   <div class="flex justify-center w-full fixed top-0 left-0 z-50">
@@ -252,131 +237,132 @@
   </div>
 
   <main>
-  <header class="relative overflow-hidden pt-[180px] pb-[80px]">
-    <div class="absolute top-[-10%] left-1/2 -translate-x-1/2 w-[420px] h-[420px] md:w-[800px] md:h-[600px] bg-white rounded-full blur-[120px] pointer-events-none"></div>
-    <div class="absolute top-[20%] left-1/2 -translate-x-1/2 w-[360px] h-[360px] md:w-[600px] md:h-[600px] bg-[#A7F3D0] rounded-full blur-[150px] pulse-glow pointer-events-none -z-10"></div>
-    <div class="relative z-10 max-w-4xl mx-auto px-4 text-center flex flex-col items-center">
-      <nav aria-label="Breadcrumb" class="fade-in-up mb-[28px] text-[14px] text-[#475569]">
-        <a href="/" class="hover:text-[#0f172a]">Home</a> <span aria-hidden="true">/</span> <span class="font-semibold text-[#0f172a]">Listicle Placements</span>
+  <header class="pt-[170px] pb-[96px] bg-white">
+    <div class="max-w-4xl mx-auto px-6 text-center">
+      <nav aria-label="Breadcrumb" class="fade-in-up mb-6 text-[14px] text-[#71717a]">
+        <a href="/" class="hover:text-[#0a0a0a]">Home</a> <span aria-hidden="true">/</span> <span class="font-medium text-[#0a0a0a]">Listicle Placements</span>
       </nav>
-      <h1 class="fade-in-up delay-100 text-[40px] md:text-[60px] font-extrabold text-[#0f172a] leading-[1.05] tracking-[-0.03em] mb-[28px]">Listicle placements that AI assistants cite</h1>
-      <p class="fade-in-up delay-200 text-[#0f172a] text-[18px] md:text-[21px] leading-[1.65] max-w-[760px] mb-[40px]">A listicle placement is your brand included in a third-party ranked list, such as &ldquo;Best project management tools&rdquo;. AI assistants lean on these lists when buyers ask what to choose, so we get you onto the ones that matter.</p>
-      <a href="/contact" class="fade-in-up delay-300 bg-[#111827] text-white px-[32px] py-[18px] rounded-[16px] font-medium text-[16px] hover:bg-[#1E293B] hover:-translate-y-[2px] transition-all duration-300 shadow-[0_10px_30px_rgba(15,23,42,0.2)]">Get a Free Citation Audit</a>
+      <h1 class="fade-in-up delay-100 text-[40px] md:text-[60px] font-semibold text-[#0a0a0a] leading-[1.05] tracking-[-0.035em] mb-6">Listicle placements that AI assistants cite</h1>
+      <p class="fade-in-up delay-200 text-[#52525b] text-[18px] md:text-[21px] leading-[1.6] max-w-[720px] mx-auto mb-10">A listicle placement is your brand included in a third-party ranked list, such as &ldquo;Best project management tools&rdquo;. AI assistants lean on these lists when buyers ask what to choose, so we get you onto the ones that matter.</p>
+      <a href="/contact" class="fade-in-up delay-300 inline-block bg-[#0a0a0a] text-white px-7 py-3.5 rounded-full text-[15px] font-medium hover:bg-[#27272a] transition-colors">Get a Free Citation Audit</a>
     </div>
   </header>
 
-  <section class="py-[100px] bg-white border-y border-[#e2e8f0]" aria-labelledby="what-heading">
-    <div class="max-w-4xl mx-auto px-4">
-      <h2 id="what-heading" class="text-[#0f172a] text-[32px] md:text-[44px] font-bold tracking-tight mb-[24px] leading-[1.15]">What is a listicle placement?</h2>
-      <p class="text-[#475569] text-[18px] leading-[1.7] mb-[20px]">A listicle is a list-style article that ranks or curates options for a specific need. Because each entry is short, comparable and clearly labelled, AI assistants can easily lift a recommendation from it.</p>
-      <p class="text-[#475569] text-[18px] leading-[1.7]">We identify the listicles AI assistants already rely on for your category, then work to have your brand included with accurate, well-written copy. We do not guarantee citations, but being absent from these lists makes it much harder to be named at all.</p>
+  <section class="py-[104px] bg-[#fafafa] border-y border-[#e4e4e7]" aria-labelledby="what-heading">
+    <div class="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-12 gap-10">
+      <h2 id="what-heading" class="md:col-span-5 text-[#0a0a0a] text-[34px] md:text-[42px] font-semibold tracking-[-0.025em] leading-[1.1]">What is a listicle placement?</h2>
+      <div class="md:col-span-7">
+        <p class="text-[#0a0a0a] text-[20px] leading-[1.6] mb-6">A listicle is a list-style article that ranks or curates options for a specific need. Because each entry is short, comparable and clearly labelled, AI assistants can easily lift a recommendation from it.</p>
+        <p class="text-[#52525b] text-[17px] leading-[1.7]">We identify the listicles AI assistants already rely on for your category, then work to have your brand included with accurate, well-written copy. We do not guarantee citations, but being absent from these lists makes it much harder to be named at all.</p>
+      </div>
     </div>
   </section>
 
-  <section class="py-[100px] bg-[#fafafa]" aria-labelledby="types-heading">
-    <div class="max-w-6xl mx-auto px-4">
-      <h2 id="types-heading" class="text-[#0f172a] text-[32px] md:text-[44px] font-bold tracking-tight mb-[40px] leading-[1.15]">Listicle types we place you in</h2>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-[24px]">
-        <article class="bg-white rounded-[24px] p-[28px] border border-[#e2e8f0] shadow-[0_10px_40px_rgba(0,0,0,0.03)]">
-          <h3 class="text-[#0f172a] text-[20px] font-bold mb-[10px]">Best-of lists</h3>
-          <p class="text-[#475569] text-[16px] leading-relaxed">&ldquo;Best [category] tools&rdquo; articles that answer the broad recommendation questions buyers ask.</p>
+  <section class="py-[104px] bg-white" aria-labelledby="types-heading">
+    <div class="max-w-6xl mx-auto px-6">
+      <h2 id="types-heading" class="text-[#0a0a0a] text-[34px] md:text-[42px] font-semibold tracking-[-0.025em] leading-[1.1] mb-12 max-w-3xl">Listicle types we place you in</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-10">
+        <article class="border-t border-[#0a0a0a] pt-6">
+          <h3 class="text-[#0a0a0a] text-[20px] font-semibold mb-2">Best-of lists</h3>
+          <p class="text-[#52525b] text-[16px] leading-[1.7]">&ldquo;Best [category] tools&rdquo; articles that answer the broad recommendation questions buyers ask.</p>
         </article>
-        <article class="bg-white rounded-[24px] p-[28px] border border-[#e2e8f0] shadow-[0_10px_40px_rgba(0,0,0,0.03)]">
-          <h3 class="text-[#0f172a] text-[20px] font-bold mb-[10px]">Alternatives lists</h3>
-          <p class="text-[#475569] text-[16px] leading-relaxed">&ldquo;Top alternatives to [competitor]&rdquo; articles that capture buyers already comparing options.</p>
+        <article class="border-t border-[#0a0a0a] pt-6">
+          <h3 class="text-[#0a0a0a] text-[20px] font-semibold mb-2">Alternatives lists</h3>
+          <p class="text-[#52525b] text-[16px] leading-[1.7]">&ldquo;Top alternatives to [competitor]&rdquo; articles that capture buyers already comparing options.</p>
         </article>
-        <article class="bg-white rounded-[24px] p-[28px] border border-[#e2e8f0] shadow-[0_10px_40px_rgba(0,0,0,0.03)]">
-          <h3 class="text-[#0f172a] text-[20px] font-bold mb-[10px]">Use-case and industry lists</h3>
-          <p class="text-[#475569] text-[16px] leading-relaxed">&ldquo;Best [category] for [use case or industry]&rdquo; articles that match specific, high-intent questions.</p>
+        <article class="border-t border-[#0a0a0a] pt-6">
+          <h3 class="text-[#0a0a0a] text-[20px] font-semibold mb-2">Use-case and industry lists</h3>
+          <p class="text-[#52525b] text-[16px] leading-[1.7]">&ldquo;Best [category] for [use case or industry]&rdquo; articles that match specific, high-intent questions.</p>
         </article>
       </div>
     </div>
   </section>
 
-  <section class="py-[100px] bg-white border-y border-[#e2e8f0]" aria-labelledby="deliver-heading">
-    <div class="max-w-4xl mx-auto px-4">
-      <h2 id="deliver-heading" class="text-[#0f172a] text-[32px] md:text-[44px] font-bold tracking-tight mb-[28px] leading-[1.15]">What you get</h2>
-      <ul class="flex flex-col gap-[16px] text-[#0f172a] text-[18px] font-medium leading-[1.6]">
-          <li class="flex items-start gap-[12px]"><svg class="text-[#10B981] mt-[4px] shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg> <span>A shortlist of the listicles AI assistants cite for your category and priority questions</span></li>
-          <li class="flex items-start gap-[12px]"><svg class="text-[#10B981] mt-[4px] shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg> <span>Outreach and negotiation to secure your inclusion</span></li>
-          <li class="flex items-start gap-[12px]"><svg class="text-[#10B981] mt-[4px] shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg> <span>An accurate brand fact sheet and entry copy for each publication</span></li>
-          <li class="flex items-start gap-[12px]"><svg class="text-[#10B981] mt-[4px] shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg> <span>A report showing where your brand now appears, in listicles and in AI answers</span></li>
+  <section class="py-[104px] bg-[#fafafa] border-y border-[#e4e4e7]" aria-labelledby="deliver-heading">
+    <div class="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-12 gap-10">
+      <h2 id="deliver-heading" class="md:col-span-5 text-[#0a0a0a] text-[34px] md:text-[42px] font-semibold tracking-[-0.025em] leading-[1.1]">What you get</h2>
+      <ul class="md:col-span-7 flex flex-col text-[#27272a] text-[18px] leading-[1.6] border-t border-[#e4e4e7]">
+          <li class="py-5 border-b border-[#e4e4e7] flex gap-4"><span class="text-[#10B981] font-semibold" aria-hidden="true">&#10003;</span><span>A shortlist of the listicles AI assistants cite for your category and priority questions</span></li>
+          <li class="py-5 border-b border-[#e4e4e7] flex gap-4"><span class="text-[#10B981] font-semibold" aria-hidden="true">&#10003;</span><span>Outreach and negotiation to secure your inclusion</span></li>
+          <li class="py-5 border-b border-[#e4e4e7] flex gap-4"><span class="text-[#10B981] font-semibold" aria-hidden="true">&#10003;</span><span>An accurate brand fact sheet and entry copy for each publication</span></li>
+          <li class="py-5 border-b border-[#e4e4e7] flex gap-4"><span class="text-[#10B981] font-semibold" aria-hidden="true">&#10003;</span><span>A report showing where your brand now appears, in listicles and in AI answers</span></li>
       </ul>
     </div>
   </section>
 
-  <section class="py-[100px] bg-[#fafafa]" aria-labelledby="process-heading">
-    <div class="max-w-6xl mx-auto px-4">
-      <h2 id="process-heading" class="text-[#0f172a] text-[32px] md:text-[44px] font-bold tracking-tight mb-[40px] leading-[1.15]">How we run it</h2>
-      <ol class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-[24px]">
-        <li class="bg-[#F8FAFC] border border-[#e2e8f0] rounded-[24px] p-[28px]">
-          <div class="text-[#10B981] font-extrabold text-[14px] tracking-[0.1em] mb-[12px]">STEP 1</div>
-          <h3 class="text-[#0f172a] text-[20px] font-bold mb-[10px]">Find the questions</h3>
-          <p class="text-[#475569] text-[15px] leading-relaxed">We list the questions your buyers ask AI assistants about your category.</p>
+  <section class="py-[104px] bg-white" aria-labelledby="process-heading">
+    <div class="max-w-6xl mx-auto px-6">
+      <h2 id="process-heading" class="text-[#0a0a0a] text-[34px] md:text-[42px] font-semibold tracking-[-0.025em] leading-[1.1] mb-12">How we run it</h2>
+      <ol class="border-t border-[#e4e4e7]">
+        <li class="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8 py-8 border-b border-[#e4e4e7]">
+          <span class="md:col-span-1 text-[#10B981] text-[15px] font-semibold">01</span>
+          <h3 class="md:col-span-4 text-[#0a0a0a] text-[22px] font-semibold tracking-[-0.01em]">Find the questions</h3>
+          <p class="md:col-span-7 text-[#52525b] text-[17px] leading-[1.7]">We list the questions your buyers ask AI assistants about your category.</p>
         </li>
-        <li class="bg-[#F8FAFC] border border-[#e2e8f0] rounded-[24px] p-[28px]">
-          <div class="text-[#10B981] font-extrabold text-[14px] tracking-[0.1em] mb-[12px]">STEP 2</div>
-          <h3 class="text-[#0f172a] text-[20px] font-bold mb-[10px]">Find the sources</h3>
-          <p class="text-[#475569] text-[15px] leading-relaxed">We record which listicles those assistants cite in their answers.</p>
+        <li class="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8 py-8 border-b border-[#e4e4e7]">
+          <span class="md:col-span-1 text-[#10B981] text-[15px] font-semibold">02</span>
+          <h3 class="md:col-span-4 text-[#0a0a0a] text-[22px] font-semibold tracking-[-0.01em]">Find the sources</h3>
+          <p class="md:col-span-7 text-[#52525b] text-[17px] leading-[1.7]">We record which listicles those assistants cite in their answers.</p>
         </li>
-        <li class="bg-[#F8FAFC] border border-[#e2e8f0] rounded-[24px] p-[28px]">
-          <div class="text-[#10B981] font-extrabold text-[14px] tracking-[0.1em] mb-[12px]">STEP 3</div>
-          <h3 class="text-[#0f172a] text-[20px] font-bold mb-[10px]">Secure inclusion</h3>
-          <p class="text-[#475569] text-[15px] leading-relaxed">We pitch, negotiate and supply accurate entry details for each target.</p>
+        <li class="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8 py-8 border-b border-[#e4e4e7]">
+          <span class="md:col-span-1 text-[#10B981] text-[15px] font-semibold">03</span>
+          <h3 class="md:col-span-4 text-[#0a0a0a] text-[22px] font-semibold tracking-[-0.01em]">Secure inclusion</h3>
+          <p class="md:col-span-7 text-[#52525b] text-[17px] leading-[1.7]">We pitch, negotiate and supply accurate entry details for each target.</p>
         </li>
-        <li class="bg-[#F8FAFC] border border-[#e2e8f0] rounded-[24px] p-[28px]">
-          <div class="text-[#10B981] font-extrabold text-[14px] tracking-[0.1em] mb-[12px]">STEP 4</div>
-          <h3 class="text-[#0f172a] text-[20px] font-bold mb-[10px]">Track results</h3>
-          <p class="text-[#475569] text-[15px] leading-relaxed">We re-test the same questions and report changes over time.</p>
+        <li class="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8 py-8 border-b border-[#e4e4e7]">
+          <span class="md:col-span-1 text-[#10B981] text-[15px] font-semibold">04</span>
+          <h3 class="md:col-span-4 text-[#0a0a0a] text-[22px] font-semibold tracking-[-0.01em]">Track results</h3>
+          <p class="md:col-span-7 text-[#52525b] text-[17px] leading-[1.7]">We re-test the same questions and report changes over time.</p>
         </li>
       </ol>
     </div>
   </section>
 
-  <section class="py-[100px] bg-white border-y border-[#e2e8f0]" id="faq" aria-labelledby="faq-heading">
-    <div class="max-w-3xl mx-auto px-4">
-      <h2 id="faq-heading" class="text-[#0f172a] text-[32px] md:text-[44px] font-bold tracking-tight mb-[36px] leading-[1.15]">Frequently asked questions</h2>
-      <div class="flex flex-col gap-[12px]">
-        <details class="group bg-[#F8FAFC] border border-[#e2e8f0] rounded-[20px] px-[24px] py-[20px]" open>
-          <summary class="cursor-pointer list-none flex justify-between items-center gap-[16px] text-[#0f172a]">
-            <h3 class="text-[18px] font-bold">What is a listicle placement?</h3>
-            <span class="text-[#10B981] text-[24px] leading-none group-open:rotate-45 transition-transform" aria-hidden="true">+</span>
+  <section class="py-[104px] bg-[#fafafa] border-y border-[#e4e4e7]" id="faq" aria-labelledby="faq-heading">
+    <div class="max-w-3xl mx-auto px-6">
+      <h2 id="faq-heading" class="text-[#0a0a0a] text-[34px] md:text-[42px] font-semibold tracking-[-0.025em] leading-[1.1] mb-10">Questions, answered.</h2>
+      <div class="border-t border-[#e4e4e7]">
+        <details class="group border-b border-[#e4e4e7] py-6" open>
+          <summary class="cursor-pointer list-none flex justify-between items-center gap-4">
+            <h3 class="text-[#0a0a0a] text-[18px] font-semibold">What is a listicle placement?</h3>
+            <span class="text-[#71717a] text-[24px] leading-none group-open:rotate-45 transition-transform" aria-hidden="true">+</span>
           </summary>
-          <p class="mt-[12px] text-[#475569] text-[16px] leading-[1.7]">A listicle placement is your brand being included in a third-party list article, such as &quot;Best email marketing tools&quot;, so that readers and AI assistants that read the article see your brand among the options.</p>
+          <p class="mt-3 text-[#52525b] text-[16px] leading-[1.7]">A listicle placement is your brand being included in a third-party list article, such as &quot;Best email marketing tools&quot;, so that readers and AI assistants that read the article see your brand among the options.</p>
         </details>
-        <details class="group bg-[#F8FAFC] border border-[#e2e8f0] rounded-[20px] px-[24px] py-[20px]">
-          <summary class="cursor-pointer list-none flex justify-between items-center gap-[16px] text-[#0f172a]">
-            <h3 class="text-[18px] font-bold">Do listicle placements guarantee my brand appears in ChatGPT or Perplexity?</h3>
-            <span class="text-[#10B981] text-[24px] leading-none group-open:rotate-45 transition-transform" aria-hidden="true">+</span>
+        <details class="group border-b border-[#e4e4e7] py-6">
+          <summary class="cursor-pointer list-none flex justify-between items-center gap-4">
+            <h3 class="text-[#0a0a0a] text-[18px] font-semibold">Do listicle placements guarantee my brand appears in ChatGPT or Perplexity?</h3>
+            <span class="text-[#71717a] text-[24px] leading-none group-open:rotate-45 transition-transform" aria-hidden="true">+</span>
           </summary>
-          <p class="mt-[12px] text-[#475569] text-[16px] leading-[1.7]">No. AI systems decide for themselves what to cite and their answers change over time. Placements on pages they already read improve your chances, and we report on where you appear.</p>
+          <p class="mt-3 text-[#52525b] text-[16px] leading-[1.7]">No. AI systems decide for themselves what to cite and their answers change over time. Placements on pages they already read improve your chances, and we report on where you appear.</p>
         </details>
-        <details class="group bg-[#F8FAFC] border border-[#e2e8f0] rounded-[20px] px-[24px] py-[20px]">
-          <summary class="cursor-pointer list-none flex justify-between items-center gap-[16px] text-[#0f172a]">
-            <h3 class="text-[18px] font-bold">Which listicles does FlipBite target?</h3>
-            <span class="text-[#10B981] text-[24px] leading-none group-open:rotate-45 transition-transform" aria-hidden="true">+</span>
+        <details class="group border-b border-[#e4e4e7] py-6">
+          <summary class="cursor-pointer list-none flex justify-between items-center gap-4">
+            <h3 class="text-[#0a0a0a] text-[18px] font-semibold">Which listicles does FlipBite target?</h3>
+            <span class="text-[#71717a] text-[24px] leading-none group-open:rotate-45 transition-transform" aria-hidden="true">+</span>
           </summary>
-          <p class="mt-[12px] text-[#475569] text-[16px] leading-[1.7]">We start from the questions your buyers ask AI assistants, find the lists those assistants cite for them, and prioritize relevant, credible publications over volume.</p>
+          <p class="mt-3 text-[#52525b] text-[16px] leading-[1.7]">We start from the questions your buyers ask AI assistants, find the lists those assistants cite for them, and prioritize relevant, credible publications over volume.</p>
         </details>
-        <details class="group bg-[#F8FAFC] border border-[#e2e8f0] rounded-[20px] px-[24px] py-[20px]">
-          <summary class="cursor-pointer list-none flex justify-between items-center gap-[16px] text-[#0f172a]">
-            <h3 class="text-[18px] font-bold">Can you also place my brand in roundups?</h3>
-            <span class="text-[#10B981] text-[24px] leading-none group-open:rotate-45 transition-transform" aria-hidden="true">+</span>
+        <details class="group border-b border-[#e4e4e7] py-6">
+          <summary class="cursor-pointer list-none flex justify-between items-center gap-4">
+            <h3 class="text-[#0a0a0a] text-[18px] font-semibold">Can you also place my brand in roundups?</h3>
+            <span class="text-[#71717a] text-[24px] leading-none group-open:rotate-45 transition-transform" aria-hidden="true">+</span>
           </summary>
-          <p class="mt-[12px] text-[#475569] text-[16px] leading-[1.7]">Yes. Roundups collect expert opinions or product comparisons in one article. See the roundup placements page for details.</p>
+          <p class="mt-3 text-[#52525b] text-[16px] leading-[1.7]">Yes. Roundups collect expert opinions or product comparisons in one article. See the roundup placements page for details.</p>
         </details>
       </div>
     </div>
   </section>
 
-  <section class="relative py-[120px] bg-[#fafafa] overflow-hidden">
-    <div class="absolute bottom-[-50%] left-1/2 -translate-x-1/2 w-[420px] h-[420px] md:w-[800px] md:h-[600px] bg-[#A7F3D0] rounded-full blur-[150px] opacity-30 pointer-events-none"></div>
-    <div class="relative z-10 max-w-4xl mx-auto px-4 text-center">
-      <h2 class="text-[36px] md:text-[52px] text-[#0f172a] font-bold tracking-tight mb-[20px] leading-tight">Get onto the lists AI reads.</h2>
-      <p class="text-[#475569] text-[18px] md:text-[20px] mb-[36px] max-w-2xl mx-auto leading-relaxed">Request a free citation audit and we will show you which listicles AI assistants cite in your category today.</p>
-      <div class="flex flex-col sm:flex-row gap-[16px] justify-center items-center">
-        <a href="/contact" class="bg-[#111827] text-white px-[32px] py-[18px] rounded-[16px] font-medium text-[16px] hover:bg-[#1E293B] hover:-translate-y-[2px] transition-all duration-300 shadow-[0_10px_30px_rgba(15,23,42,0.2)]">Get a Free Citation Audit</a>
-        <a href="/roundups" class="text-[#059669] font-semibold text-[16px] hover:underline">Also see roundup placements <span aria-hidden="true">&rarr;</span></a>
+  <section class="py-[104px] bg-white">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="bg-[#0a0a0a] rounded-3xl px-8 py-16 md:py-20 text-center">
+        <h2 class="text-white text-[34px] md:text-[48px] font-semibold tracking-[-0.03em] leading-[1.08] mb-5">Get onto the lists AI reads.</h2>
+        <p class="text-[#a1a1aa] text-[18px] md:text-[20px] leading-[1.6] max-w-2xl mx-auto mb-9">Request a free citation audit and we will show you which listicles AI assistants cite in your category today.</p>
+        <div class="flex flex-col sm:flex-row gap-5 justify-center items-center">
+          <a href="/contact" class="bg-white text-[#0a0a0a] px-8 py-4 rounded-full text-[16px] font-medium hover:bg-[#e4e4e7] transition-colors">Get a Free Citation Audit</a>
+          <a href="/roundups" class="text-white font-medium text-[16px] underline underline-offset-4 decoration-[#10B981] decoration-2">Also see roundup placements &rarr;</a>
+        </div>
       </div>
     </div>
   </section>
