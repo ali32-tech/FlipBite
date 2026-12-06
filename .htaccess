@@ -1,5 +1,24 @@
 RewriteEngine On
 
+# www -> non-www (one canonical host, 301)
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+
+# Trailing slash -> no trailing slash (skips real directories such as the admin folder)
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.+)/$ /$1 [R=301,L]
+
+# Old blog post URLs: /post?slug=my-post -> /blog/my-post (301)
+RewriteCond %{QUERY_STRING} (?:^|&)slug=([a-z0-9-]+)(?:&|$)
+RewriteRule ^post/?$ /blog/%1? [R=301,L]
+RewriteRule ^post/?$ /blog [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+post\.php[\s?] [NC]
+RewriteCond %{QUERY_STRING} (?:^|&)slug=([a-z0-9-]+)(?:&|$)
+RewriteRule ^post\.php$ /blog/%1? [R=301,L]
+
+# Clean blog post URLs: /blog/my-post is served by post.php
+RewriteRule ^blog/([a-z0-9-]+)$ post.php?slug=$1 [L,QSA]
+
 # /sitemap.xml -> generated dynamically from sitemap.php
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
 
@@ -11,9 +30,17 @@ RewriteRule ^ /? [R=301,L]
 RewriteCond %{THE_REQUEST} \s/+(.+?)\.html[\s?] [NC]
 RewriteRule ^ /%1 [R=301,L]
 
-# Internally serve page.html when /page is requested (browser URL stays clean)
+# /blog.php -> /blog (the blog index is a PHP page)
+RewriteCond %{THE_REQUEST} \s/+blog\.php[\s?] [NC]
+RewriteRule ^ /blog [R=301,L]
+
+# Internally serve page.html (or page.php) when /page is requested (browser URL stays clean)
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME}.html -f
 RewriteRule ^([^.]+)$ $1.html [NC,L]
+
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^(blog)$ $1.php [NC,L]
 
 DirectoryIndex index.html index.php

@@ -1,31 +1,87 @@
-<!DOCTYPE html>
+<?php
+// Server-rendered blog post. Reached via /blog/<slug> (see .htaccess); the old
+// /post?slug=<slug> URLs 301 to the new ones. Everything crawlers need (title,
+// canonical, description, article body, schema) is in the HTML response.
+require __DIR__ . '/posts-lib.php';
+
+$slug = isset($_GET['slug']) && is_string($_GET['slug']) ? $_GET['slug'] : '';
+$post = fb_get_post($slug);
+
+if ($post === null) {
+    http_response_code(404);
+    header('X-Robots-Tag: noindex, nofollow');
+}
+
+if ($post !== null) {
+    $pageTitle = $post['title'] . ' | FlipBite';
+    $pageUrl = fb_post_url($post['slug']);
+    $pageDesc = $post['excerpt'];
+    $pageImage = fb_abs_image($post['image']);
+    $dateIso = fb_date_iso($post['date']);
+    $style = fb_category_style($post['category']);
+    $graph = [
+        [
+            '@type' => 'BlogPosting',
+            '@id' => $pageUrl . '#article',
+            'headline' => $post['title'],
+            'description' => $pageDesc,
+            'image' => $pageImage,
+            'author' => ['@type' => 'Person', 'name' => $post['author']] + ($post['author_role'] !== '' ? ['jobTitle' => $post['author_role']] : []),
+            'publisher' => ['@id' => FB_BASE_URL . '/#organization'],
+            'mainEntityOfPage' => $pageUrl,
+            'isPartOf' => ['@type' => 'Blog', '@id' => FB_BASE_URL . '/blog#blog'],
+            'inLanguage' => 'en',
+        ] + ($dateIso ? ['datePublished' => $dateIso, 'dateModified' => $dateIso] : []),
+        [
+            '@type' => 'BreadcrumbList',
+            '@id' => $pageUrl . '#breadcrumb',
+            'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => FB_BASE_URL . '/'],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => 'Blog', 'item' => FB_BASE_URL . '/blog'],
+                ['@type' => 'ListItem', 'position' => 3, 'name' => $post['title'], 'item' => $pageUrl],
+            ],
+        ],
+    ];
+} else {
+    $pageTitle = 'Article not found | FlipBite';
+}
+?><!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title id="page-title">Article | FlipBite</title>
-    <meta id="page-description" name="description" content="">
-    <meta name="robots" content="index, follow">
-    <link id="page-canonical" rel="canonical" href="https://flipbite.com/post">
+    <title><?= fb_h($pageTitle) ?></title>
+<?php if ($post !== null): ?>
+    <meta name="description" content="<?= fb_h($pageDesc) ?>">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="<?= fb_h($pageUrl) ?>">
 
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="FlipBite">
-    <meta id="og-url" property="og:url" content="https://flipbite.com/post">
-    <meta id="og-title" property="og:title" content="Article | FlipBite">
-    <meta id="og-description" property="og:description" content="">
-    <meta id="og-image" property="og:image" content="https://flipbite.com/flipbite-logo.png">
+    <meta property="og:url" content="<?= fb_h($pageUrl) ?>">
+    <meta property="og:title" content="<?= fb_h($pageTitle) ?>">
+    <meta property="og:description" content="<?= fb_h($pageDesc) ?>">
+    <meta property="og:image" content="<?= fb_h($pageImage) ?>">
+<?php if ($dateIso): ?>
+    <meta property="article:published_time" content="<?= fb_h($dateIso) ?>">
+<?php endif; ?>
 
     <meta name="twitter:card" content="summary_large_image">
-    <meta id="twitter-title" name="twitter:title" content="Article | FlipBite">
-    <meta id="twitter-description" name="twitter:description" content="">
-    <meta id="twitter-image" name="twitter:image" content="https://flipbite.com/flipbite-logo.png">
+    <meta name="twitter:title" content="<?= fb_h($pageTitle) ?>">
+    <meta name="twitter:description" content="<?= fb_h($pageDesc) ?>">
+    <meta name="twitter:image" content="<?= fb_h($pageImage) ?>">
 
+    <script type="application/ld+json">
+<?= json_encode(['@context' => 'https://schema.org', '@graph' => $graph], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_HEX_TAG) ?>
+
+    </script>
+<?php else: ?>
+    <meta name="robots" content="noindex, nofollow">
+<?php endif; ?>
     <meta name="theme-color" content="#10B981">
     <!-- Tailwind v4 CDN -->
     <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Markdown renderer -->
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <style type="text/tailwindcss">
       @theme { --font-sans: 'Inter', sans-serif; }
       .fade-in-up { animation: fadeInUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(30px); }
@@ -42,6 +98,15 @@
       #article-body li { font-size: 18px; line-height: 1.8; color: #475569; margin-bottom: 8px; }
       #article-body strong { color: #0f172a; font-weight: 700; }
       #article-body a { color: #10B981; text-decoration: underline; }
+      #article-body h4 { font-size: 18px; font-weight: 700; color: #0f172a; margin: 24px 0 8px; }
+      #article-body ol { list-style: decimal; padding-left: 24px; margin-bottom: 20px; }
+      #article-body em { font-style: italic; }
+      #article-body blockquote { border-left: 4px solid #10B981; padding: 4px 0 4px 20px; margin: 24px 0; }
+      #article-body blockquote p { margin-bottom: 0; }
+      #article-body code { background: #F1F5F9; border-radius: 6px; padding: 2px 6px; font-size: 0.9em; }
+      #article-body pre { background: #0f172a; color: #e2e8f0; border-radius: 16px; padding: 20px; overflow-x: auto; margin-bottom: 20px; }
+      #article-body pre code { background: transparent; padding: 0; color: inherit; }
+      #article-body hr { border: 0; border-top: 1px solid #e2e8f0; margin: 32px 0; }
     </style>
   <link rel="icon" type="image/png" href="/flipbite-logo.png">
 </head>
@@ -129,28 +194,44 @@
         Back to Blog
       </a>
 
-      <div id="not-found" class="hidden text-center py-[80px]">
+<?php if ($post === null): ?>
+      <div class="text-center py-[80px]">
         <h1 class="text-[32px] font-bold text-[#0f172a] mb-[12px]">Article not found</h1>
         <p class="text-[#475569] text-[16px] mb-[24px]">This post may have been moved or removed.</p>
         <a href="/blog" class="inline-flex items-center gap-[8px] bg-[#111827] text-white px-[24px] py-[12px] rounded-[14px] font-medium text-[14px] hover:bg-[#1E293B] transition-all duration-300">Back to Blog</a>
       </div>
-
-      <div id="article-content">
+<?php else: ?>
+      <div>
         <div class="fade-in-up delay-100 flex items-center gap-[12px] mb-[24px]">
-          <span id="article-category" class="font-bold text-[13px] uppercase tracking-wider px-[12px] py-[6px] rounded-full border"></span>
-          <span id="article-date" class="text-[#475569] text-[14px] font-medium"></span>
+          <span class="font-bold text-[13px] uppercase tracking-wider px-[12px] py-[6px] rounded-full border <?= fb_h(implode(' ', $style)) ?>"><?= fb_h($post['category'] ?: 'General') ?></span>
+          <time datetime="<?= fb_h($dateIso) ?>" class="text-[#475569] text-[14px] font-medium"><?= fb_h(fb_date_long($post['date'])) ?></time>
         </div>
-        <h1 id="article-title" class="fade-in-up delay-100 text-[40px] md:text-[56px] font-extrabold text-[#0f172a] leading-[1.1] tracking-tight mb-[32px]"></h1>
+        <h1 class="fade-in-up delay-100 text-[40px] md:text-[56px] font-extrabold text-[#0f172a] leading-[1.1] tracking-tight mb-[32px]"><?= fb_h($post['title']) ?></h1>
         <div class="fade-in-up delay-200 flex items-center gap-[16px] mb-[40px] pb-[40px] border-b border-[#e2e8f0]">
-          <div class="w-[48px] h-[48px] rounded-full bg-[#E2E8F0] flex items-center justify-center text-[#475569] font-bold text-[16px]" id="article-author-initial"></div>
+          <div class="w-[48px] h-[48px] rounded-full bg-[#E2E8F0] flex items-center justify-center text-[#475569] font-bold text-[16px]"><?= fb_h(mb_substr($post['author'] ?: '?', 0, 1)) ?></div>
           <div>
-            <div id="article-author" class="text-[#0f172a] font-bold text-[15px]"></div>
-            <div id="article-author-role" class="text-[#475569] text-[13px]"></div>
+            <div class="text-[#0f172a] font-bold text-[15px]"><?= fb_h($post['author'] ?: 'FlipBite Team') ?></div>
+            <div class="text-[#475569] text-[13px]"><?= fb_h($post['author_role']) ?></div>
           </div>
         </div>
-        <img id="article-image" class="hidden fade-in-up delay-200 w-full h-auto max-h-[420px] object-cover rounded-[24px] mb-[48px]" alt="">
-        <div id="article-body" class="fade-in-up delay-200"></div>
+<?php if ($post['image'] !== ''): ?>
+        <img src="/<?= fb_h(ltrim($post['image'], '/')) ?>" alt="<?= fb_h($post['title']) ?>" class="fade-in-up delay-200 w-full h-auto max-h-[420px] object-cover rounded-[24px] mb-[48px]">
+<?php endif; ?>
+        <div id="article-body" class="fade-in-up delay-200">
+<?= fb_markdown($post['body']) ?>
+        </div>
+        <aside class="mt-[64px] pt-[32px] border-t border-[#e2e8f0]" aria-label="Related services">
+          <h2 class="text-[#0f172a] text-[22px] font-bold mb-[12px]">Explore FlipBite services</h2>
+          <p class="text-[#475569] text-[16px] leading-[1.8]">
+            <a href="/listicles" class="text-[#10B981] font-medium hover:underline">Listicle placements</a>,
+            <a href="/roundups" class="text-[#10B981] font-medium hover:underline">roundup placements</a>,
+            <a href="/link-building" class="text-[#10B981] font-medium hover:underline">link building</a> and
+            <a href="/influencer-marketing" class="text-[#10B981] font-medium hover:underline">influencer marketing</a>.
+            Want to see where your brand stands? <a href="/contact" class="text-[#10B981] font-medium hover:underline">Request a free citation audit</a>.
+          </p>
+        </aside>
       </div>
+<?php endif; ?>
     </article>
 
     <!-- Footer -->
@@ -250,96 +331,6 @@
           });
         }
       });
-    </script>
-
-    <!-- Load and render the post -->
-    <script>
-      const CATEGORY_STYLES = {
-        Research: { text: 'text-[#10B981]', bg: 'bg-[#F0FDF4]', border: 'border-[#bbf7d0]' },
-        Technical: { text: 'text-[#3B82F6]', bg: 'bg-[#EFF6FF]', border: 'border-[#bfdbfe]' },
-        Authority: { text: 'text-[#8B5CF6]', bg: 'bg-[#F5F3FF]', border: 'border-[#ddd6fe]' },
-        Influencer: { text: 'text-[#F43F5E]', bg: 'bg-[#FFF1F2]', border: 'border-[#fecdd3]' },
-      };
-      const DEFAULT_STYLE = { text: 'text-[#64748B]', bg: 'bg-[#F1F5F9]', border: 'border-[#E2E8F0]' };
-
-      function parseFrontmatter(raw) {
-        const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-        if (!match) return { data: {}, body: raw };
-        const data = {};
-        for (const line of match[1].split(/\r?\n/)) {
-          const m = line.match(/^([a-zA-Z0-9_]+):\s*(.*)$/);
-          if (!m) continue;
-          let value = m[2].trim();
-          if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
-            value = value.slice(1, -1);
-          }
-          data[m[1]] = value;
-        }
-        return { data, body: raw.slice(match[0].length).trim() };
-      }
-
-      function formatDate(iso) {
-        if (!iso) return '';
-        const d = new Date(iso);
-        if (isNaN(d)) return iso;
-        return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-      }
-
-      const params = new URLSearchParams(window.location.search);
-      const slug = params.get('slug');
-
-      const contentEl = document.getElementById('article-content');
-      const notFoundEl = document.getElementById('not-found');
-
-      if (!slug) {
-        contentEl.classList.add('hidden');
-        notFoundEl.classList.remove('hidden');
-      } else {
-        fetch(`posts/${encodeURIComponent(slug)}.md`)
-          .then((res) => { if (!res.ok) throw new Error('not found'); return res.text(); })
-          .then((raw) => {
-            const { data, body } = parseFrontmatter(raw);
-            const style = CATEGORY_STYLES[data.category] || DEFAULT_STYLE;
-
-            const pageTitle = `${data.title || 'Article'} | FlipBite`;
-            const pageUrl = `https://flipbite.com/post?slug=${encodeURIComponent(slug)}`;
-            const pageImage = data.image ? `https://flipbite.com/${data.image}` : 'https://flipbite.com/flipbite-logo.png';
-
-            document.getElementById('page-title').textContent = pageTitle;
-            document.getElementById('page-description').setAttribute('content', data.excerpt || '');
-            document.getElementById('page-canonical').setAttribute('href', pageUrl);
-            document.getElementById('og-url').setAttribute('content', pageUrl);
-            document.getElementById('og-title').setAttribute('content', pageTitle);
-            document.getElementById('og-description').setAttribute('content', data.excerpt || '');
-            document.getElementById('og-image').setAttribute('content', pageImage);
-            document.getElementById('twitter-title').setAttribute('content', pageTitle);
-            document.getElementById('twitter-description').setAttribute('content', data.excerpt || '');
-            document.getElementById('twitter-image').setAttribute('content', pageImage);
-
-            const categoryEl = document.getElementById('article-category');
-            categoryEl.textContent = data.category || 'General';
-            categoryEl.className = `font-bold text-[13px] uppercase tracking-wider px-[12px] py-[6px] rounded-full border ${style.text} ${style.bg} ${style.border}`;
-
-            document.getElementById('article-date').textContent = formatDate(data.date);
-            document.getElementById('article-title').textContent = data.title || '';
-            document.getElementById('article-author').textContent = data.author || 'FlipBite Team';
-            document.getElementById('article-author-role').textContent = data.author_role || '';
-            document.getElementById('article-author-initial').textContent = (data.author || '?').charAt(0);
-
-            const imageEl = document.getElementById('article-image');
-            if (data.image) {
-              imageEl.src = data.image;
-              imageEl.alt = data.title || '';
-              imageEl.classList.remove('hidden');
-            }
-
-            document.getElementById('article-body').innerHTML = marked.parse(body);
-          })
-          .catch(() => {
-            contentEl.classList.add('hidden');
-            notFoundEl.classList.remove('hidden');
-          });
-      }
     </script>
 </body>
 </html>

@@ -192,7 +192,7 @@ $showForm = isset($_GET['new']) || $editPost;
                 </div>
               </div>
               <div class="flex items-center gap-[16px] shrink-0">
-                <a href="../post?slug=<?= urlencode($p['slug']) ?>" target="_blank" class="text-[13px] font-medium text-[#475569] hover:text-[#0f172a]">View</a>
+                <a href="../blog/<?= rawurlencode($p['slug']) ?>" target="_blank" class="text-[13px] font-medium text-[#475569] hover:text-[#0f172a]">View</a>
                 <a href="?edit=<?= urlencode($p['slug']) ?>" class="text-[13px] font-medium text-[#3B82F6] hover:underline">Edit</a>
                 <form method="POST" action="delete.php" onsubmit="return confirm('Delete this post? This cannot be undone.');">
                   <input type="hidden" name="slug" value="<?= htmlspecialchars($p['slug']) ?>">

@@ -42,7 +42,7 @@ foreach ($staticPages as $page) {
 
 foreach ($posts as $post) {
     echo "  <url>\n";
-    echo "    <loc>{$baseUrl}/post?slug=" . urlencode($post['slug']) . "</loc>\n";
+    echo "    <loc>{$baseUrl}/blog/" . rawurlencode($post['slug']) . "</loc>\n";
     if ($post['date']) {
         $timestamp = strtotime($post['date']);
         if ($timestamp) {
