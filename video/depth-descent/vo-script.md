@@ -1,33 +1,43 @@
-# What depth takes from you: voiceover script
+# What depth takes from you: voiceover script (fast cut)
 
-Total length 60 s. Delivery: curious, deep, unhurried documentary tone with a few soft moments.
-Voice used: Magellan, Deep Documentary Narrator (ElevenLabs, voice id CJlEMfhTiz6ruIfdcWB8), model eleven_v4 with audio tags `[deep voice] [curious]` and `[softly]`. Music: ElevenLabs eleven_music_v2_5, light and wondrous bed (glassy bells, soft piano, airy pads), mixed low and ducked under the voice. Nine synthesised sonar clicks over the whale shot and a soft low hit at 55 s are added by `mix.sh`.
+Total length 41.2 s. Short, simple sentences; a curious, deep documentary tone.
+Voice: Magellan, Deep Documentary Narrator (ElevenLabs voice id CJlEMfhTiz6ruIfdcWB8), model eleven_v4, every line
+prompted as `[deep voice] [curious] <line>`, one take each.
+Music: ElevenLabs eleven_music_v2_5, light and wondrous bed (glassy bells, soft piano, airy pads), ducked under the voice.
+`mix.sh` adds nine synthesised sonar clicks in the whale shot (on "clicks" and "sound") and a soft low hit at 1,000 m.
 
-Record or generate one clip per shot. Each clip starts at the "VO starts" time below, after the on-screen line has appeared (`mix.sh` places them). Every clip must end before the "must end by" time, which is when the next depth transition starts flooding the frame.
+| # | Shot | Voice starts | Line |
+|---|---|---|---|
+| 1 | 0.0 to 5.1 s | 0.12 s | "A sperm whale dives where the pressure would crush you. Let's follow it down." |
+| 2 | 5.1 to 8.4 s | 5.30 s | "Ten meters. Red light is already gone." |
+| 3 | 8.4 to 13.0 s | 8.60 s | "Thirty meters. Every breath holds four times more air." |
+| 4 | 13.0 to 18.9 s | 13.25 s | "Forty meters. Nitrogen fogs your brain. You feel fine. You're not." |
+| 5 | 18.9 to 24.2 s | 19.11 s | "A hundred meters. Only blue is left. Sound comes from everywhere." |
+| 6 | 24.2 to 29.3 s | 24.41 s | "Two hundred meters. The sun is gone. Your torch is all you have." |
+| 7 | 29.3 to 34.0 s | 29.48 s | "The whale doesn't need light. It clicks, and sees with sound." |
+| 8 | 34.0 to 41.2 s | 34.19 s | "A thousand meters. A hundred times the pressure. And for the whale, this is home." |
 
-| # | Shot window | VO starts | Must end by | On-screen line | Voiceover |
-|---|---|---|---|---|---|
-| 1 | 0 to 6 s | 0.3 s | 5.0 s | Let's go down | "[deep voice] [curious] A sperm whale lives where the pressure would crush you. [softly] So... let's go down." |
-| 2 | 6 to 14 s | 6.7 s | 13.0 s | Red goes first | "[deep voice] [curious] By ten meters, red is gone. Orange and yellow follow." |
-| 3 | 14 to 23 s | 14.5 s | 22.0 s | Air gets heavy | "[deep voice] [curious] At thirty meters, every breath is four times as dense. The same air, squeezed small." |
-| 4 | 23 to 31 s | 23.4 s | 30.0 s | Thinking slows | "[deep voice] [curious] Near forty, nitrogen clouds your thinking. [softly] You feel fine… but you are not." |
-| 5 | 31 to 39 s | 31.7 s | 38.0 s | Sound has no direction | "[deep voice] [curious] At a hundred meters, only blue remains. Sound comes from everywhere at once." |
-| 6 | 39 to 47 s | 39.7 s | 46.0 s | The last light | "[deep voice] [curious] By two hundred, the sunlight is almost gone. [softly] Your torch is all you have." |
-| 7 | 47 to 55 s | 47.7 s | 54.0 s | Whales see with sound | "[deep voice] [curious] A sperm whale needs no light. It clicks… and sees the dark through sound." |
-| 8 | 55 to 60 s | 55.2 s | 59.5 s | 100 times the pressure | "[deep voice] [curious] A thousand meters. [softly] A hundred times the pressure." |
+## How the edit is built
 
-Word count: about 100 words. Spoken lengths: 5.8, 4.6, 6.8, 6.6, 6.0, 5.5, 5.6 and 4.2 s.
+1. `build_timeline.py RAW_DIR OUT_DIR` takes raw1.mp3 to raw8.mp3 from ElevenLabs, finds the silences with ffmpeg,
+   shortens every pause inside a line to 0.16 s, trims the head and tail, and writes vo1.wav to vo8.wav.
+2. It shifts the ElevenLabs word timings in `words.json` by the same cuts, then writes `timeline.js`
+   (shot windows, spoken captions, sonar clicks) for `index.html` and `timeline.env` for `mix.sh`.
+3. Each shot is as long as its line plus a short lead and tail, so the picture moves on as soon as the voice does.
+4. Captions show two to four words at a time with the spoken word in amber. In the 9:16 version they sit at
+   y = 800 of 1920, centred, inside the YouTube Shorts safe area: clear of the top bar, the like/comment/share
+   buttons on the right and the title and description at the bottom. Diagrams sit between y = 950 and 1400
+   and end before x = 860.
+
+To change a line: regenerate it, save it as rawN.mp3, update its word timings in `words.json`, run
+`build_timeline.py`, re-render, then run `mix.sh`.
 
 ## Facts behind each line (all standard, rounded)
 
-- **Red gone by about 10 m:** water absorbs red light first, roughly 90 percent or more of it within 10 m. Orange and yellow follow over the next 20 to 30 m. Blue light lasts longest.
-- **Pressure:** the surface is 1 atmosphere and each 10 m of seawater adds about 1 more. So 30 m is about 4 atm, 100 m is about 11 atm, and 1,000 m is about 101 atm.
-- **Air four times as dense at 30 m:** gas density rises in proportion to pressure, so at 4 atm the same breath contains about four times as much air.
-- **Nitrogen narcosis:** impairment typically begins somewhere between 30 and 40 m on air. Divers often feel fine while their judgement slips. 40 m is the usual recreational depth limit.
-- **Sound underwater:** it travels about four times faster than in air, which shrinks the timing difference between your two ears, so it is very hard to tell where a sound comes from.
-- **Sunlight:** almost none remains below about 200 m. Below about 1,000 m there is none.
-- **Sperm whales:** they dive past 1,000 m and hunt using powerful echolocation clicks. They find prey by sound, not sight.
-
-## Timing note
-
-If your recording runs long or short, edit the timing constants in the `SHOTS` block at the top of `index.html`, then re-render. Everything, including the sound cue list in `EVENTS`, follows from those numbers.
+- **Red gone by about 10 m:** water absorbs red light first, most of it within the first 10 m. Blue lasts longest.
+- **Pressure:** 1 atmosphere at the surface plus about 1 more for every 10 m of seawater: 4 atm at 30 m, 11 atm at 100 m, 101 atm at 1,000 m.
+- **Four times more air per breath at 30 m:** gas density rises with pressure, so the same lungful holds about four times as much air.
+- **Nitrogen narcosis:** usually starts between 30 and 40 m on air; divers often feel fine while judgement slips. 40 m is the usual recreational limit.
+- **Sound underwater:** it travels about four times faster than in air, so it is very hard to tell where it comes from.
+- **Sunlight:** almost none remains below about 200 m.
+- **Sperm whales:** they dive past 1,000 m and hunt with echolocation clicks.
