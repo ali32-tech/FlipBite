@@ -1,26 +1,132 @@
+<?php
+// Blog index, server-rendered so the post list is in the HTML crawlers receive.
+// The inline script below still powers search and category filters.
+require __DIR__ . '/posts-lib.php';
+
+$posts = fb_all_posts();
+$featured = null;
+foreach ($posts as $p) { if (!empty($p['featured'])) { $featured = $p; break; } }
+if ($featured === null && $posts) $featured = $posts[0];
+$rest = array_values(array_filter($posts, fn($p) => !$featured || $p['slug'] !== $featured['slug']));
+
+function fb_featured_card(array $post): string {
+    [$t, $bg, $bd] = fb_category_style($post['category']);
+    $url = '/blog/' . rawurlencode($post['slug']);
+    $cover = $post['image'] !== ''
+        ? '<img src="/' . fb_h(ltrim($post['image'], '/')) . '" alt="' . fb_h($post['title']) . '" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000">'
+        : '<div class="absolute inset-0 bg-gradient-to-br from-[#0f172a] via-[#1E293B] to-[#10B981]/40"></div>
+             <div class="absolute inset-0 flex items-center justify-center opacity-20 group-hover:scale-110 transition-transform duration-700">
+               <svg width="90" height="90" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+             </div>';
+    ob_start(); ?>
+          <a href="<?= fb_h($url) ?>" class="relative rounded-[32px] overflow-hidden group cursor-pointer flex items-end min-h-[420px] md:min-h-[480px] shadow-[0_20px_60px_rgba(15,23,42,0.12)]">
+            <?= $cover ?>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent"></div>
+            <div class="absolute top-[24px] left-[24px] flex items-center gap-[10px]">
+              <span class="bg-white/95 backdrop-blur-sm text-[#0f172a] font-bold text-[11px] uppercase tracking-wider px-[12px] py-[6px] rounded-full">Featured</span>
+              <span class="<?= $t ?> font-bold text-[11px] uppercase tracking-wider <?= $bg ?> px-[12px] py-[6px] rounded-full border <?= $bd ?>"><?= fb_h($post['category']) ?></span>
+            </div>
+            <div class="relative z-10 p-[32px] md:p-[48px] w-full md:max-w-[720px]">
+              <span class="text-white/70 text-[13px] font-medium"><?= fb_h(fb_date_long($post['date'])) ?></span>
+              <h2 class="text-[28px] md:text-[42px] font-bold text-white leading-[1.1] mt-[8px] mb-[16px] group-hover:text-[#A7F3D0] transition-colors duration-300"><?= fb_h($post['title']) ?></h2>
+              <p class="text-white/80 text-[15px] md:text-[17px] leading-relaxed mb-[24px] max-w-[560px]"><?= fb_h($post['excerpt']) ?></p>
+              <div class="flex items-center gap-[12px]">
+                <div class="w-[36px] h-[36px] rounded-full bg-white/15 border border-white/30 flex items-center justify-center text-white font-bold text-[14px] shrink-0"><?= fb_h(mb_substr($post['author'] ?: '?', 0, 1)) ?></div>
+                <div>
+                  <div class="text-white font-bold text-[14px]"><?= fb_h($post['author']) ?></div>
+                  <div class="text-white/60 text-[12px]"><?= fb_h($post['author_role']) ?></div>
+                </div>
+              </div>
+            </div>
+          </a>
+<?php
+    return ob_get_clean();
+}
+
+function fb_grid_card(array $post, string $delayClass): string {
+    [$t, $bg, $bd] = fb_category_style($post['category']);
+    $url = '/blog/' . rawurlencode($post['slug']);
+    $cover = $post['image'] !== ''
+        ? '<img src="/' . fb_h(ltrim($post['image'], '/')) . '" alt="' . fb_h($post['title']) . '" class="w-full h-full object-cover group-hover:scale-110 transition-all duration-500">'
+        : '<div class="w-full h-full flex items-center justify-center"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg></div>';
+    ob_start(); ?>
+          <a href="<?= fb_h($url) ?>" class="bg-white rounded-[24px] overflow-hidden group cursor-pointer fade-in-up <?= $delayClass ?> border border-[#e2e8f0] hover:border-[#10B981]/30 hover:shadow-[0_20px_50px_rgba(15,23,42,0.08)] hover:-translate-y-1 transition-all duration-300">
+            <div class="relative h-[190px] bg-[#F1F5F9] overflow-hidden">
+              <?= $cover ?>
+              <span class="absolute top-[14px] left-[14px] <?= $t ?> font-bold text-[11px] uppercase tracking-wider <?= $bg ?> px-[10px] py-[4px] rounded-full border <?= $bd ?>"><?= fb_h($post['category']) ?></span>
+            </div>
+            <div class="p-[24px]">
+              <span class="text-[#94A3B8] text-[12px] font-medium"><?= fb_h(fb_date_long($post['date'])) ?></span>
+              <h3 class="text-[19px] font-bold text-[#0f172a] mt-[6px] mb-[10px] leading-[1.3] group-hover:text-[#10B981] transition-colors"><?= fb_h($post['title']) ?></h3>
+              <p class="text-[#475569] text-[14px] leading-relaxed mb-[16px] line-clamp-3"><?= fb_h($post['excerpt']) ?></p>
+              <span class="inline-flex items-center gap-[6px] text-[#0f172a] text-[13px] font-bold group-hover:gap-[10px] transition-all">
+                Read Article
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </span>
+            </div>
+          </a>
+<?php
+    return ob_get_clean();
+}
+
+$blogItems = [];
+foreach ($posts as $i => $p) {
+    $blogItems[] = ['@type' => 'BlogPosting', '@id' => fb_post_url($p['slug']) . '#article', 'headline' => $p['title'], 'url' => fb_post_url($p['slug'])]
+        + (fb_date_iso($p['date']) ? ['datePublished' => fb_date_iso($p['date'])] : []);
+}
+$graph = [
+    [
+        '@type' => 'Blog',
+        '@id' => FB_BASE_URL . '/blog#blog',
+        'url' => FB_BASE_URL . '/blog',
+        'name' => 'FlipBite Blog',
+        'description' => 'Technical teardowns, algorithmic research, and search architecture insights from the FlipBite engineering team.',
+        'publisher' => ['@id' => FB_BASE_URL . '/#organization'],
+        'isPartOf' => ['@id' => FB_BASE_URL . '/#website'],
+        'blogPost' => $blogItems,
+        'inLanguage' => 'en',
+    ],
+    [
+        '@type' => 'BreadcrumbList',
+        '@id' => FB_BASE_URL . '/blog#breadcrumb',
+        'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => FB_BASE_URL . '/'],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Blog', 'item' => FB_BASE_URL . '/blog'],
+        ],
+    ],
+];
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Intelligence & Blog | FlipBite</title>
+    <title>FlipBite Blog: Technical Teardowns and Search Research</title>
     <meta name="description" content="Technical teardowns, algorithmic research, and search architecture insights from the FlipBite engineering team.">
-    <meta name="robots" content="index, follow">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
     <link rel="canonical" href="https://flipbite.com/blog">
 
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="FlipBite">
     <meta property="og:url" content="https://flipbite.com/blog">
-    <meta property="og:title" content="Intelligence & Blog | FlipBite">
+    <meta property="og:title" content="FlipBite Blog: Technical Teardowns and Search Research">
     <meta property="og:description" content="Technical teardowns, algorithmic research, and search architecture insights from the FlipBite engineering team.">
-    <meta property="og:image" content="https://flipbite.com/flipbite-logo.png">
+    <meta property="og:image" content="https://flipbite.com/og/og-blog.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="FlipBite Blog: Technical Teardowns and Search Research">
 
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Intelligence & Blog | FlipBite">
+    <meta name="twitter:title" content="FlipBite Blog: Technical Teardowns and Search Research">
     <meta name="twitter:description" content="Technical teardowns, algorithmic research, and search architecture insights from the FlipBite engineering team.">
-    <meta name="twitter:image" content="https://flipbite.com/flipbite-logo.png">
+    <meta name="twitter:image" content="https://flipbite.com/og/og-blog.png">
 
     <meta name="theme-color" content="#10B981">
+
+    <script type="application/ld+json">
+<?= json_encode(['@context' => 'https://schema.org', '@graph' => $graph], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_HEX_TAG) ?>
+
+    </script>
     <!-- Tailwind v4 CDN -->
     <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -147,10 +253,10 @@
     </header>
 
     <!-- FEATURED ARTICLE -->
-    <section id="featured-slot" class="max-w-6xl mx-auto px-4 mb-[64px] fade-in-up delay-100"></section>
+    <section id="featured-slot" class="max-w-6xl mx-auto px-4 mb-[64px] fade-in-up delay-100"><?= $featured ? fb_featured_card($featured) : '' ?></section>
 
     <!-- GRID -->
-    <section id="grid-slot" class="max-w-6xl mx-auto px-4 pb-[100px] grid grid-cols-1 md:grid-cols-3 gap-[28px]"></section>
+    <section id="grid-slot" class="max-w-6xl mx-auto px-4 pb-[100px] grid grid-cols-1 md:grid-cols-3 gap-[28px]"><?php foreach ($rest as $i => $p) { echo fb_grid_card($p, 'delay-' . min(($i + 2) * 100, 400)); } ?></section>
 
     <!-- No-results state -->
     <section id="no-results-slot" class="hidden max-w-2xl mx-auto px-4 pb-[160px] text-center">
@@ -158,7 +264,7 @@
     </section>
 
     <!-- Empty state (shown only if no posts exist) -->
-    <section id="empty-slot" class="hidden max-w-2xl mx-auto px-4 pb-[160px] text-center">
+    <section id="empty-slot" class="<?= $posts ? 'hidden ' : '' ?>max-w-2xl mx-auto px-4 pb-[160px] text-center">
       <p class="text-[#475569] text-[18px]">No posts yet — check back soon.</p>
     </section>
 
@@ -334,7 +440,7 @@
                <svg width="90" height="90" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
              </div>`;
         return `
-          <a href="/post?slug=${encodeURIComponent(post.slug)}" class="relative rounded-[32px] overflow-hidden group cursor-pointer flex items-end min-h-[420px] md:min-h-[480px] shadow-[0_20px_60px_rgba(15,23,42,0.12)]">
+          <a href="/blog/${encodeURIComponent(post.slug)}" class="relative rounded-[32px] overflow-hidden group cursor-pointer flex items-end min-h-[420px] md:min-h-[480px] shadow-[0_20px_60px_rgba(15,23,42,0.12)]">
             ${cover}
             <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent"></div>
             <div class="absolute top-[24px] left-[24px] flex items-center gap-[10px]">
@@ -362,7 +468,7 @@
           ? `<img src="${post.image}" alt="${post.title}" class="w-full h-full object-cover group-hover:scale-110 transition-all duration-500">`
           : `<div class="w-full h-full flex items-center justify-center">${placeholderIcon()}</div>`;
         return `
-          <a href="/post?slug=${encodeURIComponent(post.slug)}" class="bg-white rounded-[24px] overflow-hidden group cursor-pointer fade-in-up ${delayClass} border border-[#e2e8f0] hover:border-[#10B981]/30 hover:shadow-[0_20px_50px_rgba(15,23,42,0.08)] hover:-translate-y-1 transition-all duration-300">
+          <a href="/blog/${encodeURIComponent(post.slug)}" class="bg-white rounded-[24px] overflow-hidden group cursor-pointer fade-in-up ${delayClass} border border-[#e2e8f0] hover:border-[#10B981]/30 hover:shadow-[0_20px_50px_rgba(15,23,42,0.08)] hover:-translate-y-1 transition-all duration-300">
             <div class="relative h-[190px] bg-[#F1F5F9] overflow-hidden">
               ${cover}
               <span class="absolute top-[14px] left-[14px] ${style.text} font-bold text-[11px] uppercase tracking-wider ${style.bg} px-[10px] py-[4px] rounded-full border ${style.border}">${post.category}</span>
