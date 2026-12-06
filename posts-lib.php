@@ -22,6 +22,8 @@ function fb_parse_post(string $raw, string $slug): array {
         'excerpt' => '',
         'author' => 'FlipBite Team',
         'author_role' => '',
+        'author_bio' => '',
+        'updated' => '',
         'image' => '',
         'featured' => false,
     ];
@@ -81,6 +83,25 @@ function fb_date_long(string $iso): string {
 function fb_date_iso(string $iso): string {
     $t = strtotime($iso);
     return $t ? date('Y-m-d', $t) : '';
+}
+
+// Organization node for the JSON-LD graph. Included on pages that reference it
+// by @id so the entity resolves on that page too.
+function fb_org_node(): array {
+    return [
+        '@type' => 'Organization',
+        '@id' => FB_BASE_URL . '/#organization',
+        'name' => 'FlipBite',
+        'url' => FB_BASE_URL . '/',
+        'logo' => FB_BASE_URL . '/flipbite-logo.png',
+        'email' => 'adursh@flipbite.com',
+    ];
+}
+
+// Last-modified date for a post: the "updated" frontmatter field if present, otherwise the publish date.
+function fb_post_modified(array $post): string {
+    $u = fb_date_iso((string) ($post['updated'] ?? ''));
+    return $u !== '' ? $u : fb_date_iso((string) $post['date']);
 }
 
 function fb_post_url(string $slug): string {
