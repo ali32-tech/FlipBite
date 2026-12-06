@@ -70,42 +70,20 @@
   ]
 }
   </script>
-  <!-- Tailwind v4 CDN -->
-  <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style type="text/tailwindcss">
-    @theme { --font-sans: 'Inter', sans-serif; }
-
-      /* Core Animations */
-      .fade-in-up { animation: fadeInUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(30px); }
-      .fade-in-down { animation: fadeInDown 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(-20px); }
-      .float-slow { animation: float 6s ease-in-out infinite; }
-      .float-fast { animation: float 4s ease-in-out infinite; }
-      .pulse-glow { animation: pulseGlow 4s ease-in-out infinite alternate; }
-      .ring-pulse { animation: ringPulse 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
-      .envelope-bob { animation: envelopeBob 3.5s ease-in-out infinite; }
-
-      .delay-100 { animation-delay: 100ms; }
-      .delay-200 { animation-delay: 200ms; }
-      .delay-300 { animation-delay: 300ms; }
-      .delay-500 { animation-delay: 500ms; }
-
-      @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
-      @keyframes fadeInDown { to { opacity: 1; transform: translateY(0); } }
-      @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
-      @keyframes pulseGlow { 0% { opacity: 0.3; transform: scale(1); } 100% { opacity: 0.6; transform: scale(1.1); } }
-      @keyframes ringPulse { 0% { transform: scale(0.9); opacity: 0.6; } 70% { transform: scale(1.6); opacity: 0; } 100% { opacity: 0; } }
-      @keyframes envelopeBob { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-10px) rotate(-2deg); } }
-
-      /* Custom utilities */
-      .glass-card {
-        background: rgba(255, 255, 255, 0.85);
-        backdrop-filter: blur(20px);
-        -webkit-backdrop-filter: blur(20px);
-        border: 1px solid rgba(16, 185, 129, 0.15);
-      }
-    </style>
+  <link rel="stylesheet" href="/assets/site.css?v=20261206">
   <link rel="icon" type="image/png" href="/flipbite-logo.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": "https://flipbite.com/#organization",
+    "name": "FlipBite",
+    "url": "https://flipbite.com/",
+    "logo": "https://flipbite.com/flipbite-logo.png",
+    "email": "adursh@flipbite.com"
+  }
+  </script>
 </head>
 
 <body

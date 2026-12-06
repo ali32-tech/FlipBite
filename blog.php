@@ -47,7 +47,7 @@ function fb_grid_card(array $post, string $delayClass): string {
     [$t, $bg, $bd] = fb_category_style($post['category']);
     $url = '/blog/' . rawurlencode($post['slug']);
     $cover = $post['image'] !== ''
-        ? '<img src="/' . fb_h(ltrim($post['image'], '/')) . '" alt="' . fb_h($post['title']) . '" class="w-full h-full object-cover group-hover:scale-110 transition-all duration-500">'
+        ? '<img src="/' . fb_h(ltrim($post['image'], '/')) . '" alt="' . fb_h($post['title']) . '" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition-all duration-500">'
         : '<div class="w-full h-full flex items-center justify-center"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg></div>';
     ob_start(); ?>
           <a href="<?= fb_h($url) ?>" class="bg-white rounded-[24px] overflow-hidden group cursor-pointer fade-in-up <?= $delayClass ?> border border-[#e2e8f0] hover:border-[#10B981]/30 hover:shadow-[0_20px_50px_rgba(15,23,42,0.08)] hover:-translate-y-1 transition-all duration-300">
@@ -86,6 +86,7 @@ $graph = [
         'blogPost' => $blogItems,
         'inLanguage' => 'en',
     ],
+    fb_org_node(),
     [
         '@type' => 'BreadcrumbList',
         '@id' => FB_BASE_URL . '/blog#breadcrumb',
@@ -105,6 +106,7 @@ $graph = [
     <meta name="description" content="Technical teardowns, algorithmic research, and search architecture insights from the FlipBite engineering team.">
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
     <link rel="canonical" href="https://flipbite.com/blog">
+    <link rel="alternate" type="application/rss+xml" title="FlipBite Blog" href="https://flipbite.com/feed.xml">
 
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="FlipBite">
@@ -127,26 +129,8 @@ $graph = [
 <?= json_encode(['@context' => 'https://schema.org', '@graph' => $graph], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_HEX_TAG) ?>
 
     </script>
-    <!-- Tailwind v4 CDN -->
-    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style type="text/tailwindcss">
-      @theme { --font-sans: 'Inter', sans-serif; }
-      .fade-in-up { animation: fadeInUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(30px); }
-      .fade-in-down { animation: fadeInDown 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(-20px); }
-      .float-slow { animation: float 6s ease-in-out infinite; }
-      .float-fast { animation: float 4s ease-in-out infinite; }
-      .pulse-glow { animation: pulseGlow 4s ease-in-out infinite alternate; }
-      .delay-100 { animation-delay: 100ms; }
-      .delay-200 { animation-delay: 200ms; }
-      .delay-300 { animation-delay: 300ms; }
-      .delay-400 { animation-delay: 400ms; }
-      @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
-      @keyframes fadeInDown { to { opacity: 1; transform: translateY(0); } }
-      @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
-      @keyframes pulseGlow { 0% { opacity: 0.3; transform: scale(1); } 100% { opacity: 0.6; transform: scale(1.1); } }
-      .glass-card { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(16, 185, 129, 0.15); }
-    </style>
+  <link rel="stylesheet" href="/assets/site.css?v=20261206">
   <link rel="icon" type="image/png" href="/flipbite-logo.png">
 </head>
 <body class="bg-[#fafafa] font-sans antialiased text-[#0f172a] selection:bg-[#10B981] selection:text-white relative overflow-x-hidden">
@@ -465,7 +449,7 @@ $graph = [
       function gridCardHTML(post, delayClass) {
         const style = CATEGORY_STYLES[post.category] || DEFAULT_STYLE;
         const cover = post.image
-          ? `<img src="${post.image}" alt="${post.title}" class="w-full h-full object-cover group-hover:scale-110 transition-all duration-500">`
+          ? `<img src="${post.image}" alt="${post.title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition-all duration-500">`
           : `<div class="w-full h-full flex items-center justify-center">${placeholderIcon()}</div>`;
         return `
           <a href="/blog/${encodeURIComponent(post.slug)}" class="bg-white rounded-[24px] overflow-hidden group cursor-pointer fade-in-up ${delayClass} border border-[#e2e8f0] hover:border-[#10B981]/30 hover:shadow-[0_20px_50px_rgba(15,23,42,0.08)] hover:-translate-y-1 transition-all duration-300">

@@ -1,14 +1,15 @@
 ---
 title: "Migrating 10M Pages: A Technical Post-Mortem"
 date: "2026-04-02"
+updated: "2026-12-06"
 category: "Technical"
-excerpt: "Zero traffic loss migration framework for enterprise Next.js applications."
+excerpt: "A phased migration framework for enterprise Next.js applications, built to protect organic traffic."
 author: "Alex Mercer"
 author_role: "Lead Search Architect"
 featured: false
 ---
 
-Migrating a 10-million-page site without losing organic traffic is one of the hardest technical problems in SEO engineering. Here's the framework we used.
+Migrating a 10-million-page site while protecting organic traffic is one of the hardest technical problems in SEO engineering. Here's the framework we used.
 
 ## Phase 1: Full crawl parity
 
@@ -22,4 +23,4 @@ Rather than a single cutover, we shifted traffic in 10% increments over two week
 
 Server log analysis confirmed Googlebot was crawling the new URL structure at the expected rate, with no unexpected spikes in 404s or soft-404s.
 
-The result: a full platform migration with zero measurable traffic loss, verified against a 90-day rolling average.
+The goal of every phase was to keep organic traffic stable. We compared post-launch traffic against a 90-day rolling average, and results will differ from site to site depending on content, redirects and crawl budget.

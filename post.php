@@ -18,6 +18,7 @@ if ($post !== null) {
     $pageDesc = $post['excerpt'];
     $pageImage = fb_abs_image($post['image']);
     $dateIso = fb_date_iso($post['date']);
+    $modIso = fb_post_modified($post);
     $style = fb_category_style($post['category']);
     $graph = [
         [
@@ -26,12 +27,13 @@ if ($post !== null) {
             'headline' => $post['title'],
             'description' => $pageDesc,
             'image' => $pageImage,
-            'author' => ['@type' => 'Person', 'name' => $post['author']] + ($post['author_role'] !== '' ? ['jobTitle' => $post['author_role']] : []),
+            'author' => ['@type' => 'Person', 'name' => $post['author'], 'worksFor' => ['@id' => FB_BASE_URL . '/#organization']] + ($post['author_role'] !== '' ? ['jobTitle' => $post['author_role']] : []),
             'publisher' => ['@id' => FB_BASE_URL . '/#organization'],
             'mainEntityOfPage' => $pageUrl,
             'isPartOf' => ['@type' => 'Blog', '@id' => FB_BASE_URL . '/blog#blog'],
             'inLanguage' => 'en',
-        ] + ($dateIso ? ['datePublished' => $dateIso, 'dateModified' => $dateIso] : []),
+        ] + ($dateIso ? ['datePublished' => $dateIso, 'dateModified' => ($modIso ?: $dateIso)] : []),
+        fb_org_node(),
         [
             '@type' => 'BreadcrumbList',
             '@id' => $pageUrl . '#breadcrumb',
@@ -64,7 +66,11 @@ if ($post !== null) {
     <meta property="og:image" content="<?= fb_h($pageImage) ?>">
 <?php if ($dateIso): ?>
     <meta property="article:published_time" content="<?= fb_h($dateIso) ?>">
+<?php if ($modIso && $modIso !== $dateIso): ?>
+    <meta property="article:modified_time" content="<?= fb_h($modIso) ?>">
 <?php endif; ?>
+<?php endif; ?>
+    <link rel="alternate" type="application/rss+xml" title="FlipBite Blog" href="https://flipbite.com/feed.xml">
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="<?= fb_h($pageTitle) ?>">
@@ -79,35 +85,8 @@ if ($post !== null) {
     <meta name="robots" content="noindex, nofollow">
 <?php endif; ?>
     <meta name="theme-color" content="#10B981">
-    <!-- Tailwind v4 CDN -->
-    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style type="text/tailwindcss">
-      @theme { --font-sans: 'Inter', sans-serif; }
-      .fade-in-up { animation: fadeInUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(30px); }
-      .fade-in-down { animation: fadeInDown 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(-20px); }
-      .delay-100 { animation-delay: 100ms; }
-      .delay-200 { animation-delay: 200ms; }
-      @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
-      @keyframes fadeInDown { to { opacity: 1; transform: translateY(0); } }
-
-      #article-body h2 { font-size: 28px; font-weight: 700; color: #0f172a; margin: 40px 0 16px; letter-spacing: -0.01em; }
-      #article-body h3 { font-size: 22px; font-weight: 700; color: #0f172a; margin: 32px 0 12px; }
-      #article-body p { font-size: 18px; line-height: 1.8; color: #475569; margin-bottom: 20px; }
-      #article-body ul { list-style: disc; padding-left: 24px; margin-bottom: 20px; }
-      #article-body li { font-size: 18px; line-height: 1.8; color: #475569; margin-bottom: 8px; }
-      #article-body strong { color: #0f172a; font-weight: 700; }
-      #article-body a { color: #10B981; text-decoration: underline; }
-      #article-body h4 { font-size: 18px; font-weight: 700; color: #0f172a; margin: 24px 0 8px; }
-      #article-body ol { list-style: decimal; padding-left: 24px; margin-bottom: 20px; }
-      #article-body em { font-style: italic; }
-      #article-body blockquote { border-left: 4px solid #10B981; padding: 4px 0 4px 20px; margin: 24px 0; }
-      #article-body blockquote p { margin-bottom: 0; }
-      #article-body code { background: #F1F5F9; border-radius: 6px; padding: 2px 6px; font-size: 0.9em; }
-      #article-body pre { background: #0f172a; color: #e2e8f0; border-radius: 16px; padding: 20px; overflow-x: auto; margin-bottom: 20px; }
-      #article-body pre code { background: transparent; padding: 0; color: inherit; }
-      #article-body hr { border: 0; border-top: 1px solid #e2e8f0; margin: 32px 0; }
-    </style>
+  <link rel="stylesheet" href="/assets/site.css?v=20261206">
   <link rel="icon" type="image/png" href="/flipbite-logo.png">
 </head>
 <body class="bg-[#fafafa] font-sans antialiased text-[#0f172a] selection:bg-[#10B981] selection:text-white relative">
@@ -189,10 +168,17 @@ if ($post !== null) {
 
     <!-- ARTICLE -->
     <article class="pt-[200px] pb-[160px] max-w-3xl mx-auto px-4">
-      <a href="/blog" class="fade-in-up inline-flex items-center gap-[8px] text-[#475569] text-[14px] font-medium hover:text-[#0f172a] transition-colors mb-[32px]">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-        Back to Blog
-      </a>
+      <nav aria-label="Breadcrumb" class="fade-in-up text-[#475569] text-[14px] font-medium mb-[32px]">
+        <ol class="flex flex-wrap items-center gap-[8px]">
+          <li><a href="/" class="hover:text-[#0f172a] transition-colors">Home</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href="/blog" class="hover:text-[#0f172a] transition-colors">Blog</a></li>
+<?php if ($post !== null): ?>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" class="text-[#0f172a] truncate max-w-[260px] md:max-w-none"><?= fb_h($post['title']) ?></li>
+<?php endif; ?>
+        </ol>
+      </nav>
 
 <?php if ($post === null): ?>
       <div class="text-center py-[80px]">
@@ -220,6 +206,29 @@ if ($post !== null) {
         <div id="article-body" class="fade-in-up delay-200">
 <?= fb_markdown($post['body']) ?>
         </div>
+<?php if ($post['author_bio'] !== ''): ?>
+        <section class="mt-[48px] p-[24px] rounded-[20px] bg-white border border-[#e2e8f0]" aria-label="About the author">
+          <div class="text-[#0f172a] font-bold text-[16px] mb-[4px]">About <?= fb_h($post['author']) ?></div>
+          <p class="text-[#475569] text-[15px] leading-[1.7]"><?= fb_h($post['author_bio']) ?></p>
+        </section>
+<?php endif; ?>
+<?php
+        $related = array_values(array_filter(fb_all_posts(), fn($p) => $p['slug'] !== $post['slug']));
+        $related = array_slice($related, 0, 3);
+        if ($related):
+?>
+        <section class="mt-[64px] pt-[32px] border-t border-[#e2e8f0]" aria-label="More articles">
+          <h2 class="text-[#0f172a] text-[22px] font-bold mb-[16px]">Keep reading</h2>
+          <ul class="flex flex-col gap-[14px]">
+<?php foreach ($related as $r): ?>
+            <li>
+              <a href="/blog/<?= fb_h(rawurlencode($r['slug'])) ?>" class="text-[#0f172a] font-bold text-[17px] hover:text-[#10B981] transition-colors"><?= fb_h($r['title']) ?></a>
+              <p class="text-[#475569] text-[15px] leading-[1.6]"><?= fb_h($r['excerpt']) ?></p>
+            </li>
+<?php endforeach; ?>
+          </ul>
+        </section>
+<?php endif; ?>
         <aside class="mt-[64px] pt-[32px] border-t border-[#e2e8f0]" aria-label="Related services">
           <h2 class="text-[#0f172a] text-[22px] font-bold mb-[12px]">Explore FlipBite services</h2>
           <p class="text-[#475569] text-[16px] leading-[1.8]">
