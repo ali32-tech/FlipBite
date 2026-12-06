@@ -16,8 +16,31 @@
    Page contract: renderAt(t), TOTAL, ready, EVENTS
    Every beat lives in the SHOTS constants block below.
    =========================================================== */
-const W = 1920, H = 1080, TOTAL = 60, TR = 0.9;      // TR = flood transition length (s)
-const GX = 1560, GY = 500, GR = 180;                  // depth gauge centre + radius
+const VERT = new URLSearchParams(location.search).has('v');   // ?v=1 -> 9:16 vertical layout
+const W = VERT ? 1080 : 1920, H = VERT ? 1920 : 1080, TOTAL = 60, TR = 0.9;   // TR = flood transition length (s)
+const GX = VERT ? 540 : 1560, GY = VERT ? 340 : 500, GR = VERT ? 170 : 180;   // depth gauge centre + radius
+/* layout numbers that differ between 16:9 and 9:16 */
+const LY = VERT ? {
+  dvx: 540, dvy: 960, wl0: 840, wlT: 1100,
+  sw: { x: 110, y: 1250, pitch: 170 },
+  g3: { x: 110, y: 1170 }, bub: { x: 720, y: 1330 },
+  lim: { y0: 1000, x: 60, dy: 52 },
+  snd: [[40, 500, 0.2], [540, 1900, 1.3], [1060, 300, 2.2], [100, 1600, 3.1]],
+  whale: { x: 540, y: 1440, sc: .75 }, squid: { x: 380, y: 1190 },
+  g8: { x: 390, y: 1130 },
+  vig: [700, 1500], tun: [480, 1500],
+  text: { x: 80, maxW: 920, base: 100, lh: 118, bY: 1790, tY: 640 },
+} : {
+  dvx: 540, dvy: 520, wl0: 430, wlT: 640,
+  sw: { x: 140, y: 760, pitch: 170 },
+  g3: { x: 980, y: 300 }, bub: { x: 1130, y: 660 },
+  lim: { y0: 560, x: 760, dy: -18 },
+  snd: [[60, 330, 0.2], [1000, 1130, 1.3], [1850, 120, 2.2], [260, 970, 3.1]],
+  whale: { x: 1010, y: 790, sc: .9 }, squid: { x: 1010, y: 400 },
+  g8: { x: 980, y: 300 },
+  vig: [520, 1250], tun: [380, 1250],
+  text: { x: 140, maxW: 1180, base: 104, rows: { b: 900, t: 170, m: 330 } },
+};
 
 /* ---- all timing + copy in one place ---------------------------------------
    t0,t1  shot window (s)       d   depth at shot start (m)
@@ -36,10 +59,12 @@ const SHOTS = [
 ];
 // sonar bursts in shot 7 (seconds after shot start), 3 clicks each
 const CLICKS = [0.9, 1.2, 1.5, 3.2, 3.5, 3.8, 5.3, 5.6, 5.9];
-const SOUND_SRC = [[60, 330, 0.2], [1000, 1130, 1.3], [1850, 120, 2.2], [260, 970, 3.1]];
+const SOUND_SRC = LY.snd;
+if (VERT) ['b', 't', 'b', 't', 'b', 't', 'b', 't'].forEach((p, i) => { SHOTS[i].pos = p; });
 
 /* ---- math helpers ---- */
-const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const cv = document.getElementById('c'); cv.width = W; cv.height = H;
+const ctx = cv.getContext('2d');
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, p) => a + (b - a) * p;
 const sm = x => { x = clamp(x); return x * x * (3 - 2 * x); };
@@ -74,7 +99,7 @@ function tint(rgb, d) {
 }
 
 /* ---- diver ---- */
-function diverPos(t) { return { x: 540 + Math.sin(t * .7) * 10, y: 520 + Math.sin(t * 1.1) * 12, a: .38 + .03 * Math.sin(t * 1.3), s: .85 }; }
+function diverPos(t) { return { x: LY.dvx + Math.sin(t * .7) * 10, y: LY.dvy + Math.sin(t * 1.1) * 12, a: .38 + .03 * Math.sin(t * 1.3), s: .85 }; }
 function dp(t, lx, ly) {
   const p = diverPos(t), c = Math.cos(p.a), s = Math.sin(p.a);
   return [p.x + (lx * c - ly * s) * p.s, p.y + (lx * s + ly * c) * p.s];
@@ -185,37 +210,49 @@ function caustics(t, d, wl) {
 
 /* ---- text: word by word, blurred rise ---- */
 function drawLine(s, lt, dur, last, color) {
-  const base = 104;
+  const T = LY.text, base = T.base;
   ctx.font = `bold ${base}px ${SERIF}`;
-  const size = Math.min(base, base * 1180 / ctx.measureText(s.line).width);
+  const words = s.line.split(' ');
+  let size = base, lines = [];
+  if (!VERT) { size = Math.min(base, base * T.maxW / ctx.measureText(s.line).width); lines = [words]; }
+  else {
+    let cur = [];
+    for (const w of words) {
+      if (cur.length && ctx.measureText([...cur, w].join(' ')).width > T.maxW) { lines.push(cur); cur = [w]; } else cur.push(w);
+    }
+    lines.push(cur);
+  }
   ctx.font = `bold ${size}px ${SERIF}`;
   ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
-  const words = s.line.split(' '), space = ctx.measureText(' ').width;
-  const y = { b: 900, t: 170, m: 330 }[s.pos];
-  let x = 140;
+  const space = ctx.measureText(' ').width;
+  const rowY = VERT ? (s.pos === 'b' ? T.bY - (lines.length - 1) * T.lh : T.tY) : T.rows[s.pos];
   ctx.fillStyle = color;
   ctx.shadowColor = 'rgba(0,20,40,.45)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 3;
-  words.forEach((w, i) => {
-    const wid = ctx.measureText(w).width;
-    const e = eo((lt - (0.55 + i * .1)) / .95);
-    const ex = last ? 0 : clamp((lt - (dur - TR - .55)) / .45);
-    const k = clamp((1 - e) + ex), a = e * (1 - ex);
-    if (a > .003) {
-      ctx.save();
-      let dx = 0, dy = 0, sc = 1;
-      if (s.enter === 'up') dy = 46 * k; else if (s.enter === 'down') dy = -46 * k;
-      else if (s.enter === 'left') dx = 120 * k; else if (s.enter === 'depth') sc = 1 + .18 * k;
-      ctx.globalAlpha = s.enter === 'mask' ? (1 - ex) : a;
-      if (k > .02) ctx.filter = `blur(${(k * 14).toFixed(1)}px)`;
-      if (s.enter === 'mask') { ctx.beginPath(); ctx.rect(x - 10, y - size * 1.1, (wid + 20) * clamp(1 - k), size * 1.5); ctx.clip(); }
-      ctx.translate(x + wid / 2 + dx, y + dy); ctx.scale(sc, sc);
-      ctx.fillText(w, -wid / 2, 0);
-      ctx.restore();
-    }
-    x += wid + space;
+  let wi = 0;
+  lines.forEach((ln, li) => {
+    let x = T.x; const y = rowY + li * (T.lh || 0);
+    ln.forEach(w => {
+      const wid = ctx.measureText(w).width, i = wi++;
+      const e = eo((lt - (0.55 + i * .1)) / .95);
+      const ex = last ? 0 : clamp((lt - (dur - TR - .55)) / .45);
+      const k = clamp((1 - e) + ex), a = e * (1 - ex);
+      if (a > .003) {
+        ctx.save();
+        let dx = 0, dy = 0, sc = 1;
+        if (s.enter === 'up') dy = 46 * k; else if (s.enter === 'down') dy = -46 * k;
+        else if (s.enter === 'left') dx = 120 * k; else if (s.enter === 'depth') sc = 1 + .18 * k;
+        ctx.globalAlpha = s.enter === 'mask' ? (1 - ex) : a;
+        if (k > .02) ctx.filter = `blur(${(k * 14).toFixed(1)}px)`;
+        if (s.enter === 'mask') { ctx.beginPath(); ctx.rect(x - 10, y - size * 1.1, (wid + 20) * clamp(1 - k), size * 1.5); ctx.clip(); }
+        ctx.translate(x + wid / 2 + dx, y + dy); ctx.scale(sc, sc);
+        ctx.fillText(w, -wid / 2, 0);
+        ctx.restore();
+      }
+      x += wid + space;
+    });
   });
   ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-  return { size, y };
+  return { size, y: rowY };
 }
 
 /* ---- pressure squares ---- */
@@ -253,7 +290,7 @@ function scene(i, t) {
   // layers by scene
   if (i <= 4) rays(t, d, i === 0 ? .2 : .16);
   if (i === 0) {
-    const wl = 430 - 640 * sm((t - .2) / 5.3);
+    const wl = LY.wl0 - LY.wlT * sm((t - .2) / 5.3);
     caustics(t, d, wl);
     if (wl > -40) {
       const g = ctx.createLinearGradient(0, 0, 0, Math.max(wl, 10));
@@ -281,7 +318,7 @@ function scene(i, t) {
     const SW = [['red', [230, 40, 50], 3], ['orange', [245, 140, 30], 8], ['yellow', [245, 215, 40], 18], ['green', [40, 190, 90], 45], ['blue', [40, 120, 230], 140]];
     const water = [14, 80, 120];
     SW.forEach(([name, c, L], k) => {
-      const f = Math.exp(-d / L), x = 140 + k * 170, y = 760;
+      const f = Math.exp(-d / L), x = LY.sw.x + k * LY.sw.pitch, y = LY.sw.y;
       ctx.fillStyle = `rgb(${lerp(water[0], c[0], f) | 0},${lerp(water[1], c[1], f) | 0},${lerp(water[2], c[2], f) | 0})`;
       ctx.beginPath(); ctx.roundRect(x, y, 150, 104, 16); ctx.fill();
       ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.font = `500 34px ${MONO}`; ctx.textAlign = 'left';
@@ -293,8 +330,8 @@ function scene(i, t) {
   if (i === 2) {
     const P = pressureAt(d), a = eo((lt - .4) / .8);
     ctx.save(); ctx.globalAlpha = a;
-    drawGrid(P, 5, 44, 8, 980, 300, 44);
-    const bx = 1130, by = 660, r0 = 70, r = r0 * Math.pow(1 / P, 1 / 3);
+    drawGrid(P, 5, 44, 8, LY.g3.x, LY.g3.y, 44);
+    const bx = LY.bub.x, by = LY.bub.y, r0 = 70, r = r0 * Math.pow(1 / P, 1 / 3);
     ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 3; ctx.setLineDash([10, 10]);
     ctx.beginPath(); ctx.arc(bx, by, r0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3.5;
@@ -306,12 +343,12 @@ function scene(i, t) {
 
   // scene 4: depth limit line
   if (i === 3) {
-    const y = 560 + (40 - d) * 34;
+    const y = LY.lim.y0 + (40 - d) * 34;
     ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 3; ctx.setLineDash([14, 12]);
     ctx.globalAlpha = eo((lt - .3) / .8);
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = '#fff'; ctx.font = `500 32px ${MONO}`; ctx.textAlign = 'left';
-    ctx.fillText('recreational limit, 40 m', 760, y - 18);
+    ctx.fillText('recreational limit, 40 m', LY.lim.x, y + LY.lim.dy);
     ctx.restore();
   }
 
@@ -326,7 +363,7 @@ function scene(i, t) {
     });
     ctx.restore();
     ctx.save(); ctx.globalAlpha = eo((lt - .4) / .8);
-    drawGrid(pressureAt(d), 5, 44, 8, 980, 300, 44);
+    drawGrid(pressureAt(d), 5, 44, 8, LY.g3.x, LY.g3.y, 44);
     ctx.restore();
   }
 
@@ -354,12 +391,12 @@ function scene(i, t) {
     ctx.save(); ctx.globalAlpha = eo((lt - .2) / .6);
     const sq = 24, gp = 6;
     for (let k = 0; k < 101; k++) {
-      const cx = 980 + (k % 10) * (sq + gp), cy = 300 + Math.floor(k / 10) * (sq + gp);
+      const cx = LY.g8.x + (k % 10) * (sq + gp), cy = LY.g8.y + Math.floor(k / 10) * (sq + gp);
       ctx.fillStyle = k < n ? 'rgba(255,179,71,.95)' : 'rgba(255,255,255,.08)';
       ctx.fillRect(cx, cy, sq, sq);
     }
     ctx.fillStyle = '#fff'; ctx.font = `700 52px ${MONO}`; ctx.textAlign = 'left';
-    ctx.fillText(`${n} atm`, 980, 300 + 11 * (sq + gp) + 70);
+    ctx.fillText(`${n} atm`, LY.g8.x, LY.g8.y + 11 * (sq + gp) + 70);
     ctx.restore();
   }
 
@@ -378,7 +415,7 @@ function scene(i, t) {
   // narcosis tunnel
   if (i === 3) {
     const k = sm(lt / 3.5);
-    const g = ctx.createRadialGradient(W / 2, H / 2, 380, W / 2, H / 2, 1250);
+    const g = ctx.createRadialGradient(W / 2, H / 2, LY.tun[0], W / 2, H / 2, LY.tun[1]);
     g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,6,16,${.7 * k})`);
     ctx.fillStyle = g; ctx.fillRect(-40, -40, W + 80, H + 80);
   }
@@ -396,7 +433,7 @@ function scene(i, t) {
 }
 
 /* ---- sperm whale + squid, lit only by returning sonar ---- */
-const WH = { x: 1010, y: 790, sc: .9 };
+const WH = LY.whale;
 function whalePath() {
   const p = new Path2D();
   p.moveTo(-350, -5);
@@ -422,7 +459,7 @@ function drawSquid() {
 }
 function drawSonar(t, lt) {
   const ox = WH.x + 365 * WH.sc, oy = WH.y, v = 640, life = 3.6;
-  const sq = { x: 1010, y: 400 };
+  const sq = LY.squid;
   CLICKS.forEach(c => {
     const age = lt - c;
     if (age < 0 || age > life) return;
@@ -501,7 +538,7 @@ function renderAt(t) {
   }
   gauge(t);
   // vignette
-  const v = ctx.createRadialGradient(W / 2, H / 2, 520, W / 2, H / 2, 1250);
+  const v = ctx.createRadialGradient(W / 2, H / 2, LY.vig[0], W / 2, H / 2, LY.vig[1]);
   v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.35)');
   ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
   // grain

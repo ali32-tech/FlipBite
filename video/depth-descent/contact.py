@@ -3,7 +3,9 @@ import sys
 from PIL import Image, ImageDraw
 
 out, files = sys.argv[1], sys.argv[2:]
-cols, tw, th = 3, 640, 360
+first = Image.open(files[0])
+portrait = first.height > first.width
+cols, tw, th = (6, 360, 640) if portrait else (3, 640, 360)
 rows = (len(files) + cols - 1) // cols
 sheet = Image.new("RGB", (cols * tw, rows * th), (20, 20, 20))
 d = ImageDraw.Draw(sheet)

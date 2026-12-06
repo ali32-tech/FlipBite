@@ -7,11 +7,12 @@ const fs = require('fs');
 const path = require('path');
 
 const [, , mode, out, ...rest] = process.argv;
-const page_url = 'file://' + path.join(__dirname, 'index.html') + '?render=1';
+const VERT = process.env.VERT === '1';
+const page_url = 'file://' + path.join(__dirname, 'index.html') + '?render=1' + (VERT ? '&v=1' : '');
 
 async function open() {
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+  const page = await browser.newPage({ viewport: VERT ? { width: 1080, height: 1920 } : { width: 1920, height: 1080 } });
   page.on('pageerror', e => { console.error('PAGE ERROR', e.message); process.exitCode = 1; });
   page.on('console', m => { if (m.type() === 'error') console.error('console:', m.text()); });
   await page.goto(page_url);
@@ -33,7 +34,7 @@ async function open() {
     const start = Number(rest[1] || 0), end = Number(rest[2] || total);
     const f0 = Math.round(start * fps), f1 = Math.round(end * fps);
     const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-',
-      '-c:v', 'libx264', '-preset', 'slow', '-crf', '13', '-tune', 'grain', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out],
+      '-c:v', 'libx264', '-preset', 'slow', '-crf', process.env.CRF || '13', ...(process.env.CRF ? [] : ['-tune', 'grain']), '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out],
       { stdio: ['pipe', 'inherit', 'inherit'] });
     const t0 = Date.now();
     for (let f = f0; f < f1; f++) {
