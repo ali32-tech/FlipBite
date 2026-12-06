@@ -7,7 +7,7 @@ Record or generate one clip per shot. Each clip starts at the "VO starts" time b
 
 | # | Shot window | VO starts | Must end by | On-screen line | Voiceover |
 |---|---|---|---|---|---|
-| 1 | 0 to 6 s | 0.5 s | 5.0 s | Start at the surface | "[deep voice] [ominous] Start at the surface. Everything here feels normal." |
+| 1 | 0 to 6 s | 0.5 s | 5.0 s | Let's go down | "[deep voice] [ominous] A sperm whale lives where the pressure would crush you. [whispers] Let's go down." |
 | 2 | 6 to 14 s | 6.7 s | 13.0 s | Red goes first | "[deep voice] [ominous] By ten meters, red is gone. Orange and yellow follow." |
 | 3 | 14 to 23 s | 14.5 s | 22.0 s | Air gets heavy | "[deep voice] [ominous] At thirty meters, every breath is four times as dense. The same air, squeezed small." |
 | 4 | 23 to 31 s | 23.4 s | 30.0 s | Thinking slows | "[deep voice] [ominous] Near forty, nitrogen clouds your thinking. [whispers] You feel fine… but you are not." |
@@ -16,7 +16,7 @@ Record or generate one clip per shot. Each clip starts at the "VO starts" time b
 | 7 | 47 to 55 s | 47.7 s | 54.0 s | Whales see with sound | "[deep voice] [ominous] A sperm whale needs no light. It clicks… and sees the dark through sound." |
 | 8 | 55 to 60 s | 55.4 s | 59.5 s | 100 times the pressure | "[deep voice] [dramatically] A thousand meters. A hundred times the pressure." |
 
-Word count: about 100 words. Spoken lengths: 4.6, 5.2, 7.5, 7.0, 6.7, 6.2, 6.5 and 4.4 s.
+Word count: about 100 words. Spoken lengths: 5.3, 5.2, 7.5, 7.0, 6.7, 6.2, 6.5 and 4.4 s.
 
 ## Facts behind each line (all standard, rounded)
 
