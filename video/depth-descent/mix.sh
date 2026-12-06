@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Mix voiceover + music + synthesised sonar clicks and drone into one 60 s track,
+# Mix voiceover + music + synthesised sonar clicks and a soft hit into one 60 s track,
 # then mux it onto the silent videos.
 # usage: ./mix.sh AUDIO_DIR OUT_DIR
 #   AUDIO_DIR holds vo1.mp3 ... vo8.mp3 and music.mp3
@@ -8,14 +8,14 @@ set -euo pipefail
 A="${1:?audio dir}"; O="${2:?out dir}"
 
 # when each voice line starts (seconds). Shot windows: 0,6,14,23,31,39,47,55
-S=(0.5 6.7 14.5 23.4 31.7 39.7 47.7 55.4)
+S=(0.3 6.7 14.5 23.4 31.7 39.7 47.7 55.2)
 # sonar click times = shot 7 start (47) + CLICKS from index.html
 CLICKS=(47.9 48.2 48.5 50.2 50.5 50.8 52.3 52.6 52.9)
 ms() { awk -v s="$1" 'BEGIN{printf "%d", s*1000}'; }
 
 INPUTS=(-i "$A/music.mp3")
 for i in 1 2 3 4 5 6 7 8; do INPUTS+=(-i "$A/vo$i.mp3"); done
-# generated sources as real inputs (inside the graph they get cut short): 9 drone, 10 click noise, 11 deep hit
+# generated sources as real inputs (inside the graph they get cut short): 9 unused (old drone), 10 click noise, 11 deep hit
 INPUTS+=(-f lavfi -t 20 -i "aevalsrc='0.5*sin(2*PI*41*t)+0.35*sin(2*PI*61.7*t)':d=20:s=44100")
 INPUTS+=(-f lavfi -t 0.08 -i "anoisesrc=d=0.08:c=white:a=0.9:sample_rate=44100")
 INPUTS+=(-f lavfi -t 3 -i "sine=f=38:d=3:sample_rate=44100")
@@ -31,11 +31,9 @@ F+="highpass=f=70,acompressor=threshold=-26dB:ratio=3:attack=5:release=150:makeu
 F+="aecho=0.8:0.4:70:0.22,volume=${VO_DB:-3}dB,apad=whole_dur=60[vo];"
 F+="[vo]asplit=2[vomix][vosc];"
 
-# ---- music bed: the generated track fades out after ~45 s, so a low drone takes over there
-F+="[0:a]aformat=channel_layouts=stereo,volume=-19.5dB,atrim=0:60,asetpts=PTS-STARTPTS[mus];"
-F+="[9:a]tremolo=f=0.17:d=0.45,volume=-17dB,"
-F+="afade=t=in:st=0:d=5,aformat=channel_layouts=stereo,adelay=41000|41000,apad=whole_dur=60,atrim=0:60[drone];"
-F+="[mus][drone]amix=inputs=2:normalize=0:duration=longest[bed];"
+# ---- music bed (light, curious track; it fades out by itself near the end)
+F+="[0:a]aformat=channel_layouts=stereo,volume=${MUS_DB:--19}dB,atrim=0:60,asetpts=PTS-STARTPTS[mus];"
+F+="[mus]anull[bed];"
 # duck the bed whenever the voice speaks
 F+="[bed][vosc]sidechaincompress=threshold=0.006:ratio=10:attack=30:release=600:makeup=1[bedd];"
 
@@ -50,7 +48,7 @@ for k in "${!CLICKS[@]}"; do
 done
 for k in "${!CLICKS[@]}"; do F+="[cd$k]"; done
 F+="amix=inputs=${#CLICKS[@]}:normalize=0,aecho=0.8:0.5:120|260:0.35|0.2[clicks];"
-F+="[11:a]afade=t=in:st=0:d=0.05,afade=t=out:st=0.2:d=2.8,volume=-24dB,"
+F+="[11:a]afade=t=in:st=0:d=0.05,afade=t=out:st=0.2:d=2.8,volume=${HIT_DB:--28}dB,"
 F+="aformat=channel_layouts=stereo,adelay=55000|55000,apad=whole_dur=60,atrim=0:60[hit];"
 
 # ---- final mix
