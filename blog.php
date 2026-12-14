@@ -411,6 +411,12 @@ $graph = [
         return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
       }
 
+      // Built from parts on purpose: a literal "/blog/${...}" string in this script
+      // gets picked up by Googlebot as a URL and reported as a 404 in Search Console.
+      function postHref(slug) {
+        return ['', 'blog', encodeURIComponent(slug)].join('/');
+      }
+
       function placeholderIcon() {
         return `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>`;
       }
@@ -424,7 +430,7 @@ $graph = [
                <svg width="90" height="90" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
              </div>`;
         return `
-          <a href="/blog/${encodeURIComponent(post.slug)}" class="relative rounded-[32px] overflow-hidden group cursor-pointer flex items-end min-h-[420px] md:min-h-[480px] shadow-[0_20px_60px_rgba(15,23,42,0.12)]">
+          <a href="${postHref(post.slug)}" class="relative rounded-[32px] overflow-hidden group cursor-pointer flex items-end min-h-[420px] md:min-h-[480px] shadow-[0_20px_60px_rgba(15,23,42,0.12)]">
             ${cover}
             <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent"></div>
             <div class="absolute top-[24px] left-[24px] flex items-center gap-[10px]">
@@ -452,7 +458,7 @@ $graph = [
           ? `<img src="${post.image}" alt="${post.title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition-all duration-500">`
           : `<div class="w-full h-full flex items-center justify-center">${placeholderIcon()}</div>`;
         return `
-          <a href="/blog/${encodeURIComponent(post.slug)}" class="bg-white rounded-[24px] overflow-hidden group cursor-pointer fade-in-up ${delayClass} border border-[#e2e8f0] hover:border-[#10B981]/30 hover:shadow-[0_20px_50px_rgba(15,23,42,0.08)] hover:-translate-y-1 transition-all duration-300">
+          <a href="${postHref(post.slug)}" class="bg-white rounded-[24px] overflow-hidden group cursor-pointer fade-in-up ${delayClass} border border-[#e2e8f0] hover:border-[#10B981]/30 hover:shadow-[0_20px_50px_rgba(15,23,42,0.08)] hover:-translate-y-1 transition-all duration-300">
             <div class="relative h-[190px] bg-[#F1F5F9] overflow-hidden">
               ${cover}
               <span class="absolute top-[14px] left-[14px] ${style.text} font-bold text-[11px] uppercase tracking-wider ${style.bg} px-[10px] py-[4px] rounded-full border ${style.border}">${post.category}</span>

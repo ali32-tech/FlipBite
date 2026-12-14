@@ -10,6 +10,10 @@ RewriteRule ^posts/.+\.(md|json)$ - [R=404,L]
 RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
 RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
 
+# Old WordPress URLs from the previous version of the site: gone for good (410),
+# so Google drops them faster than a plain 404. /feed.xml is not matched.
+RewriteRule ^(wp-[^/]+|xmlrpc\.php|hello-world|category|author|tag|page|comments/feed)(/|$) - [G,L]
+
 # Trailing slash -> no trailing slash (skips real directories such as the admin folder)
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^(.+)/$ /$1 [R=301,L]
@@ -51,6 +55,7 @@ RewriteCond %{REQUEST_FILENAME}.php -f
 RewriteRule ^(blog)$ $1.php [NC,L]
 
 ErrorDocument 404 /404.html
+ErrorDocument 410 /404.html
 DirectoryIndex index.html index.php
 
 # Compression
