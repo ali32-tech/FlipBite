@@ -23,6 +23,8 @@ function fb_parse_post(string $raw, string $slug): array {
         'author' => 'FlipBite Team',
         'author_role' => '',
         'author_bio' => '',
+        'author_image' => '',
+        'author_url' => '',
         'updated' => '',
         'image' => '',
         'featured' => false,
@@ -33,7 +35,10 @@ function fb_parse_post(string $raw, string $slug): array {
         foreach (preg_split('/\r?\n/', $m[1]) as $line) {
             if (!preg_match('/^([a-zA-Z0-9_]+):\s*(.*)$/', $line, $lm)) continue;
             $value = trim($lm[2]);
-            if (strlen($value) >= 2 && (($value[0] === '"' && substr($value, -1) === '"') || ($value[0] === "'" && substr($value, -1) === "'"))) {
+            if (strlen($value) >= 2 && $value[0] === '"' && substr($value, -1) === '"') {
+                // Written by the admin's save.php, which escapes \ and ".
+                $value = preg_replace('/\\\\(["\\\\])/', '$1', substr($value, 1, -1));
+            } elseif (strlen($value) >= 2 && $value[0] === "'" && substr($value, -1) === "'") {
                 $value = substr($value, 1, -1);
             } elseif ($value === 'true') {
                 $value = true;
@@ -102,6 +107,12 @@ function fb_org_node(): array {
 function fb_post_modified(array $post): string {
     $u = fb_date_iso((string) ($post['updated'] ?? ''));
     return $u !== '' ? $u : fb_date_iso((string) $post['date']);
+}
+
+// Only http(s) URLs are allowed for links stored in frontmatter; anything else becomes ''.
+function fb_safe_url(string $url): string {
+    $url = trim($url);
+    return (filter_var($url, FILTER_VALIDATE_URL) && preg_match('#^https?://#i', $url)) ? $url : '';
 }
 
 function fb_post_url(string $slug): string {

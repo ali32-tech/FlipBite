@@ -15,6 +15,18 @@ $category = trim($_POST['category'] ?? 'General');
 $excerpt = trim($_POST['excerpt'] ?? '');
 $author = trim($_POST['author'] ?? 'FlipBite Team');
 $authorRole = trim($_POST['author_role'] ?? '');
+// Frontmatter is one line per field, so collapse any line breaks in the bio and cap its length.
+$authorBio = trim(preg_replace('/\s+/u', ' ', $_POST['author_bio'] ?? ''));
+$authorBio = mb_substr($authorBio, 0, 600);
+$existingAuthorImage = trim($_POST['existing_author_image'] ?? '');
+$removeAuthorImage = isset($_POST['remove_author_image']);
+$authorUrl = trim($_POST['author_url'] ?? '');
+if ($authorUrl !== '' && !preg_match('#^[a-z][a-z0-9+.-]*:#i', $authorUrl)) {
+    $authorUrl = 'https://' . $authorUrl; // allow "linkedin.com/in/name"
+}
+if (strlen($authorUrl) > 300 || !filter_var($authorUrl, FILTER_VALIDATE_URL) || !preg_match('#^https?://#i', $authorUrl)) {
+    $authorUrl = '';
+}
 $featured = isset($_POST['featured']) ? 'true' : 'false';
 $body = trim($_POST['body'] ?? '');
 $existingImage = trim($_POST['existing_image'] ?? '');
@@ -68,18 +80,49 @@ if (!empty($_FILES['image']['name']) && $_FILES['image']['error'] === UPLOAD_ERR
     }
 }
 
+// Author photo: keep the current one unless removed or replaced. The file is never deleted
+// because the same author photo is reused by other posts.
+$authorImage = preg_match('#^posts/images/[A-Za-z0-9._-]+$#', $existingAuthorImage) ? $existingAuthorImage : '';
+if ($removeAuthorImage) {
+    $authorImage = '';
+}
+if (!empty($_FILES['author_image']['name']) && $_FILES['author_image']['error'] === UPLOAD_ERR_OK) {
+    $allowedAuthor = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp'];
+    $authorInfo = @getimagesize($_FILES['author_image']['tmp_name']);
+    $authorMime = $authorInfo['mime'] ?? '';
+    if (isset($allowedAuthor[$authorMime])) {
+        $authorFile = 'author-' . (slugify($author) ?: 'author') . '-' . time() . '.' . $allowedAuthor[$authorMime];
+        if (move_uploaded_file($_FILES['author_image']['tmp_name'], $imagesDir . '/' . $authorFile)) {
+            $authorImage = 'posts/images/' . $authorFile;
+        }
+    }
+}
+
 function yamlEscape($value) {
-    $value = str_replace('"', '\\"', $value);
+    $value = str_replace(['\\', '"'], ['\\\\', '\\"'], $value);
     return '"' . $value . '"';
+}
+
+// Keep the "updated" date (used for dateModified in the sitemap and schema) if the post already has one.
+$updated = '';
+if (is_file($postsDir . '/' . $slug . '.md')) {
+    $existing = (string) file_get_contents($postsDir . '/' . $slug . '.md');
+    if (preg_match('/^updated:\s*"?([^"\r\n]*)"?\s*$/m', $existing, $um)) {
+        $updated = trim($um[1]);
+    }
 }
 
 $frontmatter = "---\n";
 $frontmatter .= "title: " . yamlEscape($title) . "\n";
 $frontmatter .= "date: " . yamlEscape($date) . "\n";
+if ($updated !== '') $frontmatter .= "updated: " . yamlEscape($updated) . "\n";
 $frontmatter .= "category: " . yamlEscape($category) . "\n";
 $frontmatter .= "excerpt: " . yamlEscape($excerpt) . "\n";
 $frontmatter .= "author: " . yamlEscape($author) . "\n";
 $frontmatter .= "author_role: " . yamlEscape($authorRole) . "\n";
+$frontmatter .= "author_bio: " . yamlEscape($authorBio) . "\n";
+$frontmatter .= "author_image: " . yamlEscape($authorImage) . "\n";
+$frontmatter .= "author_url: " . yamlEscape($authorUrl) . "\n";
 $frontmatter .= "featured: " . $featured . "\n";
 $frontmatter .= "image: " . yamlEscape($image) . "\n";
 $frontmatter .= "---\n\n";

@@ -9,13 +9,16 @@ if (is_dir($postsDir)) {
         if (substr($file, -3) !== '.md') continue;
         $slug = substr($file, 0, -3);
         $raw = file_get_contents($postsDir . '/' . $file);
-        $data = ['slug' => $slug, 'title' => $slug, 'date' => '', 'category' => 'General', 'excerpt' => '', 'author' => '', 'author_role' => '', 'featured' => false, 'image' => '', 'body' => $raw];
+        $data = ['slug' => $slug, 'title' => $slug, 'date' => '', 'category' => 'General', 'excerpt' => '', 'author' => '', 'author_role' => '', 'author_bio' => '', 'author_image' => '', 'author_url' => '', 'featured' => false, 'image' => '', 'body' => $raw];
         if (preg_match('/^---\r?\n(.*?)\r?\n---\r?\n?(.*)$/s', $raw, $m)) {
             $data['body'] = trim($m[2]);
             foreach (preg_split('/\r?\n/', $m[1]) as $line) {
                 if (preg_match('/^([a-zA-Z0-9_]+):\s*(.*)$/', $line, $lm)) {
                     $value = trim($lm[2]);
-                    if ((str_starts_with($value, '"') && str_ends_with($value, '"')) || (str_starts_with($value, "'") && str_ends_with($value, "'"))) {
+                    if (strlen($value) >= 2 && str_starts_with($value, '"') && str_ends_with($value, '"')) {
+                        // Double-quoted values are written by save.php, which escapes \ and ".
+                        $value = preg_replace('/\\\\(["\\\\])/', '$1', substr($value, 1, -1));
+                    } elseif (strlen($value) >= 2 && str_starts_with($value, "'") && str_ends_with($value, "'")) {
                         $value = substr($value, 1, -1);
                     } elseif ($value === 'true') { $value = true; }
                     elseif ($value === 'false') { $value = false; }
@@ -36,6 +39,16 @@ if ($editSlug) {
     }
 }
 $showForm = isset($_GET['new']) || $editPost;
+
+// For a new post, start from the most recent post's author details so they don't have to be retyped.
+$authorDefaults = ['author' => 'FlipBite Team', 'author_role' => '', 'author_bio' => '', 'author_image' => '', 'author_url' => ''];
+foreach ($posts as $p) {
+    if (($p['author'] ?? '') !== '') {
+        $authorDefaults = ['author' => $p['author'], 'author_role' => $p['author_role'] ?? '', 'author_bio' => $p['author_bio'] ?? '', 'author_image' => $p['author_image'] ?? '', 'author_url' => $p['author_url'] ?? ''];
+        break;
+    }
+}
+$authorSrc = $editPost ?? $authorDefaults;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -77,6 +90,7 @@ $showForm = isset($_GET['new']) || $editPost;
         <form method="POST" action="save.php" enctype="multipart/form-data" class="flex flex-col gap-[16px]">
           <input type="hidden" name="original_slug" value="<?= htmlspecialchars($editPost['slug'] ?? '') ?>">
           <input type="hidden" name="existing_image" value="<?= htmlspecialchars($editPost['image'] ?? '') ?>">
+          <input type="hidden" name="existing_author_image" value="<?= htmlspecialchars($authorSrc['author_image'] ?? '') ?>">
 
           <div>
             <label class="block text-[13px] font-bold text-[#475569] mb-[6px]">Title</label>
@@ -109,13 +123,47 @@ $showForm = isset($_GET['new']) || $editPost;
           <div class="grid grid-cols-2 gap-[16px]">
             <div>
               <label class="block text-[13px] font-bold text-[#475569] mb-[6px]">Author Name</label>
-              <input type="text" name="author" value="<?= htmlspecialchars($editPost['author'] ?? 'FlipBite Team') ?>"
+              <input type="text" name="author" value="<?= htmlspecialchars($authorSrc['author'] ?? '') ?>"
                 class="w-full px-[14px] py-[10px] rounded-[10px] border border-[#e2e8f0] text-[15px] focus:outline-none focus:border-[#10B981]">
             </div>
             <div>
               <label class="block text-[13px] font-bold text-[#475569] mb-[6px]">Author Role</label>
-              <input type="text" name="author_role" value="<?= htmlspecialchars($editPost['author_role'] ?? '') ?>"
+              <input type="text" name="author_role" value="<?= htmlspecialchars($authorSrc['author_role'] ?? '') ?>"
                 class="w-full px-[14px] py-[10px] rounded-[10px] border border-[#e2e8f0] text-[15px] focus:outline-none focus:border-[#10B981]">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[13px] font-bold text-[#475569] mb-[6px]" for="author-bio">Author Bio <span class="font-medium text-[#94A3B8]">(shown in an "About the author" box under the post)</span></label>
+            <textarea name="author_bio" id="author-bio" rows="3" maxlength="600"
+              placeholder="One or two sentences about the author: what they do and what they are known for."
+              class="w-full px-[14px] py-[10px] rounded-[10px] border border-[#e2e8f0] text-[15px] focus:outline-none focus:border-[#10B981]"><?= htmlspecialchars($authorSrc['author_bio'] ?? '') ?></textarea>
+            <div class="flex items-center justify-between mt-[4px] text-[12px] text-[#94A3B8]">
+              <span>Plain text, one short paragraph. Leave empty to hide the box.</span>
+              <span id="author-bio-count">0 / 600</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-[16px]">
+            <div>
+              <label class="block text-[13px] font-bold text-[#475569] mb-[6px]">Author Photo (optional)</label>
+              <?php if (!empty($authorSrc['author_image'])): ?>
+                <div class="flex items-center gap-[12px] mb-[10px]">
+                  <img src="../<?= htmlspecialchars($authorSrc['author_image']) ?>" alt="Current author photo" class="w-[48px] h-[48px] object-cover rounded-full border border-[#e2e8f0]">
+                  <label class="flex items-center gap-[6px] text-[13px] text-[#DC2626] font-medium">
+                    <input type="checkbox" name="remove_author_image" value="1"> Remove photo
+                  </label>
+                </div>
+              <?php endif; ?>
+              <input type="file" name="author_image" accept="image/png,image/jpeg,image/webp,image/gif"
+                class="w-full text-[14px] file:mr-[12px] file:px-[14px] file:py-[8px] file:rounded-[10px] file:border-0 file:bg-[#F1F5F9] file:text-[#0f172a] file:font-medium file:text-[13px] hover:file:bg-[#E2E8F0]">
+              <div class="mt-[4px] text-[12px] text-[#94A3B8]">Square image works best. Uploading a new one replaces the current photo on this post only.</div>
+            </div>
+            <div>
+              <label class="block text-[13px] font-bold text-[#475569] mb-[6px]" for="author-url">Author Profile Link (optional)</label>
+              <input type="url" name="author_url" id="author-url" placeholder="https://www.linkedin.com/in/..." value="<?= htmlspecialchars($authorSrc['author_url'] ?? '') ?>"
+                class="w-full px-[14px] py-[10px] rounded-[10px] border border-[#e2e8f0] text-[15px] focus:outline-none focus:border-[#10B981]">
+              <div class="mt-[4px] text-[12px] text-[#94A3B8]">LinkedIn, X or a personal site. Shown as a "View profile" link in the author box.</div>
             </div>
           </div>
 
@@ -223,6 +271,14 @@ $showForm = isset($_GET['new']) || $editPost;
         wrapSelection(before, after);
       });
     });
+
+    const bioInput = document.getElementById('author-bio');
+    const bioCount = document.getElementById('author-bio-count');
+    if (bioInput && bioCount) {
+      const updateBioCount = () => { bioCount.textContent = bioInput.value.length + ' / ' + bioInput.maxLength; };
+      bioInput.addEventListener('input', updateBioCount);
+      updateBioCount();
+    }
 
     const insertLinkBtn = document.getElementById('insert-link-btn');
     if (insertLinkBtn) {

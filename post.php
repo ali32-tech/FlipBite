@@ -20,6 +20,8 @@ if ($post !== null) {
     $dateIso = fb_date_iso($post['date']);
     $modIso = fb_post_modified($post);
     $style = fb_category_style($post['category']);
+    $authorImg = preg_match('#^posts/images/[A-Za-z0-9._-]+$#', (string) $post['author_image']) ? $post['author_image'] : '';
+    $authorUrl = fb_safe_url((string) $post['author_url']);
     $graph = [
         [
             '@type' => 'BlogPosting',
@@ -27,7 +29,9 @@ if ($post !== null) {
             'headline' => $post['title'],
             'description' => $pageDesc,
             'image' => $pageImage,
-            'author' => ['@type' => 'Person', 'name' => $post['author'], 'worksFor' => ['@id' => FB_BASE_URL . '/#organization']] + ($post['author_role'] !== '' ? ['jobTitle' => $post['author_role']] : []),
+            'author' => ['@type' => 'Person', 'name' => $post['author'], 'worksFor' => ['@id' => FB_BASE_URL . '/#organization']] + ($post['author_role'] !== '' ? ['jobTitle' => $post['author_role']] : []) + ($post['author_bio'] !== '' ? ['description' => $post['author_bio']] : [])
+                + ($authorImg !== '' ? ['image' => fb_abs_image($authorImg)] : [])
+                + ($authorUrl !== '' ? ['url' => $authorUrl, 'sameAs' => [$authorUrl]] : []),
             'publisher' => ['@id' => FB_BASE_URL . '/#organization'],
             'mainEntityOfPage' => $pageUrl,
             'isPartOf' => ['@type' => 'Blog', '@id' => FB_BASE_URL . '/blog#blog'],
@@ -88,6 +92,18 @@ if ($post !== null) {
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/site.css?v=20261206">
   <link rel="icon" type="image/png" href="/flipbite-logo.png">
+  <style>
+    .author-box { margin-top: 48px; padding: 24px; border-radius: 20px; background: #fff; border: 1px solid #e2e8f0; display: flex; gap: 20px; align-items: flex-start; }
+    .author-box__avatar { width: 72px; height: 72px; border-radius: 9999px; flex-shrink: 0; overflow: hidden; background: #E2E8F0; color: #475569; font-weight: 700; font-size: 26px; display: flex; align-items: center; justify-content: center; }
+    .author-box__avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .author-box__label { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #10B981; margin-bottom: 4px; }
+    .author-box__name { font-size: 18px; font-weight: 700; color: #0f172a; }
+    .author-box__role { font-size: 13px; color: #475569; margin-bottom: 8px; }
+    .author-box__bio { font-size: 15px; line-height: 1.7; color: #475569; }
+    .author-box__link { display: inline-block; margin-top: 10px; font-size: 14px; font-weight: 600; color: #0f172a; text-decoration: underline; text-decoration-color: #10B981; text-underline-offset: 3px; }
+    .author-box__link:hover { color: #10B981; }
+    @media (max-width: 520px) { .author-box { flex-direction: column; } }
+  </style>
 </head>
 <body class="bg-[#fafafa] font-sans antialiased text-[#0f172a] selection:bg-[#10B981] selection:text-white relative">
     <!-- Navbar -->
@@ -194,7 +210,11 @@ if ($post !== null) {
         </div>
         <h1 class="fade-in-up delay-100 text-[40px] md:text-[56px] font-extrabold text-[#0f172a] leading-[1.1] tracking-tight mb-[32px]"><?= fb_h($post['title']) ?></h1>
         <div class="fade-in-up delay-200 flex items-center gap-[16px] mb-[40px] pb-[40px] border-b border-[#e2e8f0]">
+<?php if ($authorImg !== ''): ?>
+          <img src="/<?= fb_h($authorImg) ?>" alt="<?= fb_h($post['author']) ?>" width="48" height="48" class="w-[48px] h-[48px] rounded-full object-cover shrink-0">
+<?php else: ?>
           <div class="w-[48px] h-[48px] rounded-full bg-[#E2E8F0] flex items-center justify-center text-[#475569] font-bold text-[16px]"><?= fb_h(mb_substr($post['author'] ?: '?', 0, 1)) ?></div>
+<?php endif; ?>
           <div>
             <div class="text-[#0f172a] font-bold text-[15px]"><?= fb_h($post['author'] ?: 'FlipBite Team') ?></div>
             <div class="text-[#475569] text-[13px]"><?= fb_h($post['author_role']) ?></div>
@@ -206,10 +226,28 @@ if ($post !== null) {
         <div id="article-body" class="fade-in-up delay-200">
 <?= fb_markdown($post['body']) ?>
         </div>
+<?php if ($post['author_bio'] !== '' || $authorUrl !== ''): ?>
+        <section class="author-box" aria-label="About the author">
+          <div class="author-box__avatar">
+<?php if ($authorImg !== ''): ?>
+            <img src="/<?= fb_h($authorImg) ?>" alt="<?= fb_h($post['author']) ?>" width="72" height="72" loading="lazy">
+<?php else: ?>
+            <?= fb_h(mb_substr($post['author'] ?: '?', 0, 1)) ?>
+<?php endif; ?>
+          </div>
+          <div>
+            <div class="author-box__label">About the author</div>
+            <div class="author-box__name"><?= fb_h($post['author'] ?: 'FlipBite Team') ?></div>
+<?php if ($post['author_role'] !== ''): ?>
+            <div class="author-box__role"><?= fb_h($post['author_role']) ?></div>
+<?php endif; ?>
 <?php if ($post['author_bio'] !== ''): ?>
-        <section class="mt-[48px] p-[24px] rounded-[20px] bg-white border border-[#e2e8f0]" aria-label="About the author">
-          <div class="text-[#0f172a] font-bold text-[16px] mb-[4px]">About <?= fb_h($post['author']) ?></div>
-          <p class="text-[#475569] text-[15px] leading-[1.7]"><?= fb_h($post['author_bio']) ?></p>
+            <p class="author-box__bio"><?= fb_h($post['author_bio']) ?></p>
+<?php endif; ?>
+<?php if ($authorUrl !== ''): ?>
+            <a class="author-box__link" href="<?= fb_h($authorUrl) ?>" target="_blank" rel="me noopener">View profile &rarr;</a>
+<?php endif; ?>
+          </div>
         </section>
 <?php endif; ?>
 <?php
