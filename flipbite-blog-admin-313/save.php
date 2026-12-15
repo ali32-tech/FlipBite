@@ -136,6 +136,8 @@ $frontmatter .= "author_role: " . yamlEscape($authorRole) . "\n";
 $frontmatter .= "author_bio: " . yamlEscape($authorBio) . "\n";
 $frontmatter .= "author_image: " . yamlEscape($authorImage) . "\n";
 $frontmatter .= "author_url: " . yamlEscape($authorUrl) . "\n";
+// Only written when the form sent the checkbox, so an old open form leaves the "auto" setting alone.
+if (isset($_POST['toc_present'])) $frontmatter .= "toc: " . (isset($_POST['toc']) ? 'true' : 'false') . "\n";
 if ($keyPoints) $frontmatter .= "key_points: " . json_encode($keyPoints, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n";
 $frontmatter .= "featured: " . $featured . "\n";
 $frontmatter .= "image: " . yamlEscape($image) . "\n";

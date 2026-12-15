@@ -22,6 +22,10 @@ if ($post !== null) {
     $style = fb_category_style($post['category']);
     $authorImg = preg_match('#^posts/images/[A-Za-z0-9._-]+$#', (string) $post['author_image']) ? $post['author_image'] : '';
     $authorUrl = fb_safe_url((string) $post['author_url']);
+    $bodyHtml = fb_markdown($post['body'], $toc);
+    // Table of contents: always when switched on in the admin (if there are 2+ headings); older posts
+    // without the setting get one automatically once they have 3+ headings. Switched off hides it.
+    $showToc = $post['toc'] === false ? false : count($toc) >= ($post['toc'] === true ? 2 : 3);
     $graph = [
         [
             '@type' => 'BlogPosting',
@@ -132,6 +136,21 @@ if ($post !== null) {
     .key-points li::before { content: ''; position: absolute; left: 0; top: 4px; width: 20px; height: 20px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23059669' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") no-repeat center / contain; }
     .key-points a { color: #059669; text-decoration: underline; }
     @media (max-width: 520px) { .key-points { padding: 24px; } }
+
+    html { scroll-behavior: smooth; }
+    #article-body h2, #article-body h3, #article-body h4 { scroll-margin-top: 110px; }
+    .toc { margin-bottom: 48px; padding: 28px 32px; border-radius: 24px; background: #F8FAFC; border: 1px solid #e2e8f0; }
+    .toc__title { font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 14px; }
+    .toc ol, .toc ul { list-style: none; margin: 0; padding: 0; }
+    .toc ol { display: flex; flex-direction: column; gap: 10px; counter-reset: toc; }
+    .toc ol > li { counter-increment: toc; position: relative; padding-left: 30px; font-size: 15px; line-height: 1.5; }
+    .toc ol > li::before { content: counter(toc); position: absolute; left: 0; top: 1px; width: 20px; height: 20px; border-radius: 9999px; background: #E2E8F0; color: #475569; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .toc ul { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .toc ul li { font-size: 14px; padding-left: 14px; position: relative; }
+    .toc ul li::before { content: ''; position: absolute; left: 0; top: 9px; width: 5px; height: 5px; border-radius: 9999px; background: #94A3B8; }
+    .toc a { color: #1e293b; text-decoration: none; }
+    .toc a:hover { color: #059669; text-decoration: underline; }
+    @media (max-width: 520px) { .toc { padding: 22px; } }
   </style>
 </head>
 <body class="bg-[#fafafa] font-sans antialiased text-[#0f172a] selection:bg-[#10B981] selection:text-white relative">
@@ -282,8 +301,34 @@ if ($post !== null) {
           </ul>
         </section>
 <?php endif; ?>
+<?php if ($showToc): ?>
+        <nav class="toc fade-in-up delay-200" aria-label="Table of contents">
+          <div class="toc__title">Table of contents</div>
+          <ol>
+<?php
+    // Group each h3 under the h2 before it. An h3 with no h2 above it becomes a top-level entry.
+    $tocGroups = [];
+    foreach ($toc as $h) {
+        if ($h['level'] === 3 && $tocGroups) { $tocGroups[count($tocGroups) - 1]['children'][] = $h; }
+        else { $tocGroups[] = ['item' => $h, 'children' => []]; }
+    }
+    foreach ($tocGroups as $g):
+?>
+            <li><a href="#<?= fb_h($g['item']['id']) ?>"><?= fb_h($g['item']['text']) ?></a>
+<?php if ($g['children']): ?>
+              <ul>
+<?php foreach ($g['children'] as $c): ?>
+                <li><a href="#<?= fb_h($c['id']) ?>"><?= fb_h($c['text']) ?></a></li>
+<?php endforeach; ?>
+              </ul>
+<?php endif; ?>
+            </li>
+<?php endforeach; ?>
+          </ol>
+        </nav>
+<?php endif; ?>
         <div id="article-body" class="fade-in-up delay-200">
-<?= fb_markdown($post['body']) ?>
+<?= $bodyHtml ?>
         </div>
 <?php if ($post['author_bio'] !== '' || $authorUrl !== ''): ?>
         <section class="author-box" aria-label="About the author">

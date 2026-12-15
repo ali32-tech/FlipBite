@@ -9,7 +9,7 @@ if (is_dir($postsDir)) {
         if (substr($file, -3) !== '.md') continue;
         $slug = substr($file, 0, -3);
         $raw = file_get_contents($postsDir . '/' . $file);
-        $data = ['slug' => $slug, 'title' => $slug, 'date' => '', 'category' => 'General', 'excerpt' => '', 'author' => '', 'author_role' => '', 'author_bio' => '', 'author_image' => '', 'author_url' => '', 'key_points' => [], 'updated' => '', 'featured' => false, 'image' => '', 'body' => $raw];
+        $data = ['slug' => $slug, 'title' => $slug, 'date' => '', 'category' => 'General', 'excerpt' => '', 'author' => '', 'author_role' => '', 'author_bio' => '', 'author_image' => '', 'author_url' => '', 'key_points' => [], 'toc' => null, 'updated' => '', 'featured' => false, 'image' => '', 'body' => $raw];
         if (preg_match('/^---\r?\n(.*?)\r?\n---\r?\n?(.*)$/s', $raw, $m)) {
             $data['body'] = trim($m[2]);
             foreach (preg_split('/\r?\n/', $m[1]) as $line) {
@@ -205,6 +205,15 @@ $authorSrc = $editPost ?? $authorDefaults;
               placeholder="One point per line, for example:&#10;About 80% of callers hang up instead of leaving a voicemail.&#10;An answering service engages every caller and captures their details."
               class="w-full px-[14px] py-[10px] rounded-[10px] border border-[#e2e8f0] text-[15px] focus:outline-none focus:border-[#10B981]"><?= htmlspecialchars(implode("\n", $editPost['key_points'] ?? [])) ?></textarea>
             <div class="mt-[4px] text-[12px] text-[#94A3B8]">Shown as a "Key points" box with check marks above the post content. One point per line, up to 8. Leave empty to hide the box.</div>
+          </div>
+
+          <div>
+            <input type="hidden" name="toc_present" value="1">
+            <label class="flex items-center gap-[8px] text-[14px] font-medium text-[#475569]">
+              <input type="checkbox" name="toc" value="1" <?= (!$editPost || ($editPost['toc'] ?? null) !== false) ? 'checked' : '' ?>>
+              Show a table of contents
+            </label>
+            <div class="mt-[4px] text-[12px] text-[#94A3B8]">Built automatically from the headings in your post (use the "Heading" button below). Needs at least 2 headings to appear.</div>
           </div>
 
           <div>

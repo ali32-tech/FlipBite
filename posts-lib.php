@@ -26,6 +26,7 @@ function fb_parse_post(string $raw, string $slug): array {
         'author_image' => '',
         'author_url' => '',
         'key_points' => [],
+        'toc' => null, // true/false when set in the admin, null (auto) for older posts
         'read_time' => 1,
         'updated' => '',
         'image' => '',
@@ -183,7 +184,11 @@ function fb_md_url(string $url): string {
     return '';
 }
 
-function fb_markdown(string $md): string {
+// Renders markdown to HTML. Every heading gets an id, and if $toc is passed it is filled with
+// ['level' => 2|3, 'id' => ..., 'text' => ...] entries for h2/h3 headings (for a table of contents).
+function fb_markdown(string $md, ?array &$toc = null): string {
+    $toc = [];
+    $usedIds = [];
     $lines = preg_split('/\r?\n/', str_replace("\t", '    ', $md));
     $html = '';
     $para = [];
@@ -219,7 +224,13 @@ function fb_markdown(string $md): string {
         if (preg_match('/^(#{1,6})\s+(.+?)\s*#*$/', $line, $m)) {
             $flushAll();
             $level = max(2, min(4, strlen($m[1]) + (strlen($m[1]) === 1 ? 1 : 0)));
-            $html .= "<h$level>" . fb_md_inline($m[2]) . "</h$level>\n";
+            $plain = trim(html_entity_decode(strip_tags(fb_md_inline($m[2])), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            $id = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower(iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $plain) ?: $plain)), '-') ?: 'section';
+            $base = $id;
+            for ($dup = 2; isset($usedIds[$id]); $dup++) $id = $base . '-' . $dup;
+            $usedIds[$id] = true;
+            if ($level <= 3) $toc[] = ['level' => $level, 'id' => $id, 'text' => $plain];
+            $html .= "<h$level id=\"" . fb_h($id) . "\">" . fb_md_inline($m[2]) . "</h$level>\n";
             continue;
         }
         if (preg_match('/^(-{3,}|\*{3,}|_{3,})$/', trim($line))) { $flushAll(); $html .= "<hr>\n"; continue; }
