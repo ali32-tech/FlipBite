@@ -5,7 +5,7 @@ category: "Research"
 excerpt: "Listicles are still cited by every major AI engine, but not equally. A review of the 2025 to 2026 studies, engine by engine, and what they mean for SaaS placements."
 author: "FlipBite Team"
 author_role: ""
-image: "posts/images/listicle-citations-cover-clean.png"
+image: "posts/images/listicle-citations-cover-plain.png"
 featured: false
 ---
 
