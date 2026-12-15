@@ -9,13 +9,16 @@ if (is_dir($postsDir)) {
         if (substr($file, -3) !== '.md') continue;
         $slug = substr($file, 0, -3);
         $raw = file_get_contents($postsDir . '/' . $file);
-        $data = ['slug' => $slug, 'title' => $slug, 'date' => '', 'category' => 'General', 'excerpt' => '', 'author' => '', 'author_role' => '', 'featured' => false, 'image' => '', 'body' => $raw];
+        $data = ['slug' => $slug, 'title' => $slug, 'date' => '', 'category' => 'General', 'excerpt' => '', 'author' => '', 'author_role' => '', 'author_bio' => '', 'featured' => false, 'image' => '', 'body' => $raw];
         if (preg_match('/^---\r?\n(.*?)\r?\n---\r?\n?(.*)$/s', $raw, $m)) {
             $data['body'] = trim($m[2]);
             foreach (preg_split('/\r?\n/', $m[1]) as $line) {
                 if (preg_match('/^([a-zA-Z0-9_]+):\s*(.*)$/', $line, $lm)) {
                     $value = trim($lm[2]);
-                    if ((str_starts_with($value, '"') && str_ends_with($value, '"')) || (str_starts_with($value, "'") && str_ends_with($value, "'"))) {
+                    if (strlen($value) >= 2 && str_starts_with($value, '"') && str_ends_with($value, '"')) {
+                        // Double-quoted values are written by save.php, which escapes \ and ".
+                        $value = preg_replace('/\\\\(["\\\\])/', '$1', substr($value, 1, -1));
+                    } elseif (strlen($value) >= 2 && str_starts_with($value, "'") && str_ends_with($value, "'")) {
                         $value = substr($value, 1, -1);
                     } elseif ($value === 'true') { $value = true; }
                     elseif ($value === 'false') { $value = false; }
@@ -36,6 +39,16 @@ if ($editSlug) {
     }
 }
 $showForm = isset($_GET['new']) || $editPost;
+
+// For a new post, start from the most recent post's author details so they don't have to be retyped.
+$authorDefaults = ['author' => 'FlipBite Team', 'author_role' => '', 'author_bio' => ''];
+foreach ($posts as $p) {
+    if (($p['author'] ?? '') !== '') {
+        $authorDefaults = ['author' => $p['author'], 'author_role' => $p['author_role'] ?? '', 'author_bio' => $p['author_bio'] ?? ''];
+        break;
+    }
+}
+$authorSrc = $editPost ?? $authorDefaults;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -109,13 +122,24 @@ $showForm = isset($_GET['new']) || $editPost;
           <div class="grid grid-cols-2 gap-[16px]">
             <div>
               <label class="block text-[13px] font-bold text-[#475569] mb-[6px]">Author Name</label>
-              <input type="text" name="author" value="<?= htmlspecialchars($editPost['author'] ?? 'FlipBite Team') ?>"
+              <input type="text" name="author" value="<?= htmlspecialchars($authorSrc['author'] ?? '') ?>"
                 class="w-full px-[14px] py-[10px] rounded-[10px] border border-[#e2e8f0] text-[15px] focus:outline-none focus:border-[#10B981]">
             </div>
             <div>
               <label class="block text-[13px] font-bold text-[#475569] mb-[6px]">Author Role</label>
-              <input type="text" name="author_role" value="<?= htmlspecialchars($editPost['author_role'] ?? '') ?>"
+              <input type="text" name="author_role" value="<?= htmlspecialchars($authorSrc['author_role'] ?? '') ?>"
                 class="w-full px-[14px] py-[10px] rounded-[10px] border border-[#e2e8f0] text-[15px] focus:outline-none focus:border-[#10B981]">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[13px] font-bold text-[#475569] mb-[6px]" for="author-bio">Author Bio <span class="font-medium text-[#94A3B8]">(shown in an "About the author" box under the post)</span></label>
+            <textarea name="author_bio" id="author-bio" rows="3" maxlength="600"
+              placeholder="One or two sentences about the author: what they do and what they are known for."
+              class="w-full px-[14px] py-[10px] rounded-[10px] border border-[#e2e8f0] text-[15px] focus:outline-none focus:border-[#10B981]"><?= htmlspecialchars($authorSrc['author_bio'] ?? '') ?></textarea>
+            <div class="flex items-center justify-between mt-[4px] text-[12px] text-[#94A3B8]">
+              <span>Plain text, one short paragraph. Leave empty to hide the box.</span>
+              <span id="author-bio-count">0 / 600</span>
             </div>
           </div>
 
@@ -223,6 +247,14 @@ $showForm = isset($_GET['new']) || $editPost;
         wrapSelection(before, after);
       });
     });
+
+    const bioInput = document.getElementById('author-bio');
+    const bioCount = document.getElementById('author-bio-count');
+    if (bioInput && bioCount) {
+      const updateBioCount = () => { bioCount.textContent = bioInput.value.length + ' / ' + bioInput.maxLength; };
+      bioInput.addEventListener('input', updateBioCount);
+      updateBioCount();
+    }
 
     const insertLinkBtn = document.getElementById('insert-link-btn');
     if (insertLinkBtn) {

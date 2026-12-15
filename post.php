@@ -27,7 +27,7 @@ if ($post !== null) {
             'headline' => $post['title'],
             'description' => $pageDesc,
             'image' => $pageImage,
-            'author' => ['@type' => 'Person', 'name' => $post['author'], 'worksFor' => ['@id' => FB_BASE_URL . '/#organization']] + ($post['author_role'] !== '' ? ['jobTitle' => $post['author_role']] : []),
+            'author' => ['@type' => 'Person', 'name' => $post['author'], 'worksFor' => ['@id' => FB_BASE_URL . '/#organization']] + ($post['author_role'] !== '' ? ['jobTitle' => $post['author_role']] : []) + ($post['author_bio'] !== '' ? ['description' => $post['author_bio']] : []),
             'publisher' => ['@id' => FB_BASE_URL . '/#organization'],
             'mainEntityOfPage' => $pageUrl,
             'isPartOf' => ['@type' => 'Blog', '@id' => FB_BASE_URL . '/blog#blog'],

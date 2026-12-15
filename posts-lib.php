@@ -33,7 +33,10 @@ function fb_parse_post(string $raw, string $slug): array {
         foreach (preg_split('/\r?\n/', $m[1]) as $line) {
             if (!preg_match('/^([a-zA-Z0-9_]+):\s*(.*)$/', $line, $lm)) continue;
             $value = trim($lm[2]);
-            if (strlen($value) >= 2 && (($value[0] === '"' && substr($value, -1) === '"') || ($value[0] === "'" && substr($value, -1) === "'"))) {
+            if (strlen($value) >= 2 && $value[0] === '"' && substr($value, -1) === '"') {
+                // Written by the admin's save.php, which escapes \ and ".
+                $value = preg_replace('/\\\\(["\\\\])/', '$1', substr($value, 1, -1));
+            } elseif (strlen($value) >= 2 && $value[0] === "'" && substr($value, -1) === "'") {
                 $value = substr($value, 1, -1);
             } elseif ($value === 'true') {
                 $value = true;

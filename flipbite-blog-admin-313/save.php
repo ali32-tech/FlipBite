@@ -15,6 +15,9 @@ $category = trim($_POST['category'] ?? 'General');
 $excerpt = trim($_POST['excerpt'] ?? '');
 $author = trim($_POST['author'] ?? 'FlipBite Team');
 $authorRole = trim($_POST['author_role'] ?? '');
+// Frontmatter is one line per field, so collapse any line breaks in the bio and cap its length.
+$authorBio = trim(preg_replace('/\s+/u', ' ', $_POST['author_bio'] ?? ''));
+$authorBio = mb_substr($authorBio, 0, 600);
 $featured = isset($_POST['featured']) ? 'true' : 'false';
 $body = trim($_POST['body'] ?? '');
 $existingImage = trim($_POST['existing_image'] ?? '');
@@ -69,17 +72,28 @@ if (!empty($_FILES['image']['name']) && $_FILES['image']['error'] === UPLOAD_ERR
 }
 
 function yamlEscape($value) {
-    $value = str_replace('"', '\\"', $value);
+    $value = str_replace(['\\', '"'], ['\\\\', '\\"'], $value);
     return '"' . $value . '"';
+}
+
+// Keep the "updated" date (used for dateModified in the sitemap and schema) if the post already has one.
+$updated = '';
+if (is_file($postsDir . '/' . $slug . '.md')) {
+    $existing = (string) file_get_contents($postsDir . '/' . $slug . '.md');
+    if (preg_match('/^updated:\s*"?([^"\r\n]*)"?\s*$/m', $existing, $um)) {
+        $updated = trim($um[1]);
+    }
 }
 
 $frontmatter = "---\n";
 $frontmatter .= "title: " . yamlEscape($title) . "\n";
 $frontmatter .= "date: " . yamlEscape($date) . "\n";
+if ($updated !== '') $frontmatter .= "updated: " . yamlEscape($updated) . "\n";
 $frontmatter .= "category: " . yamlEscape($category) . "\n";
 $frontmatter .= "excerpt: " . yamlEscape($excerpt) . "\n";
 $frontmatter .= "author: " . yamlEscape($author) . "\n";
 $frontmatter .= "author_role: " . yamlEscape($authorRole) . "\n";
+$frontmatter .= "author_bio: " . yamlEscape($authorBio) . "\n";
 $frontmatter .= "featured: " . $featured . "\n";
 $frontmatter .= "image: " . yamlEscape($image) . "\n";
 $frontmatter .= "---\n\n";
