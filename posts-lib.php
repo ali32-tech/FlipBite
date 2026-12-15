@@ -25,6 +25,8 @@ function fb_parse_post(string $raw, string $slug): array {
         'author_bio' => '',
         'author_image' => '',
         'author_url' => '',
+        'key_points' => [],
+        'read_time' => 1,
         'updated' => '',
         'image' => '',
         'featured' => false,
@@ -35,6 +37,11 @@ function fb_parse_post(string $raw, string $slug): array {
         foreach (preg_split('/\r?\n/', $m[1]) as $line) {
             if (!preg_match('/^([a-zA-Z0-9_]+):\s*(.*)$/', $line, $lm)) continue;
             $value = trim($lm[2]);
+            if ($lm[1] === 'key_points') {
+                // Stored as a one-line JSON array of strings.
+                $data['key_points'] = fb_clean_points(json_decode($value, true));
+                continue;
+            }
             if (strlen($value) >= 2 && $value[0] === '"' && substr($value, -1) === '"') {
                 // Written by the admin's save.php, which escapes \ and ".
                 $value = preg_replace('/\\\\(["\\\\])/', '$1', substr($value, 1, -1));
@@ -48,7 +55,24 @@ function fb_parse_post(string $raw, string $slug): array {
             $data[$lm[1]] = $value;
         }
     }
+    $data['read_time'] = fb_read_minutes($body);
     return [$data, trim($body)];
+}
+
+// Key points are a list of short strings; drop anything else and blank entries.
+function fb_clean_points($value): array {
+    if (!is_array($value)) return [];
+    $out = [];
+    foreach ($value as $item) {
+        if (is_string($item) && trim($item) !== '') $out[] = trim($item);
+    }
+    return $out;
+}
+
+// Estimated reading time in whole minutes (about 220 words per minute, never less than 1).
+function fb_read_minutes(string $body): int {
+    $words = preg_match_all('/[\p{L}\p{N}][\p{L}\p{N}\'’-]*/u', $body);
+    return max(1, (int) ceil(($words ?: 0) / 220));
 }
 
 function fb_get_post(string $slug): ?array {

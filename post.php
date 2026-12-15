@@ -103,6 +103,35 @@ if ($post !== null) {
     .author-box__link { display: inline-block; margin-top: 10px; font-size: 14px; font-weight: 600; color: #0f172a; text-decoration: underline; text-decoration-color: #10B981; text-underline-offset: 3px; }
     .author-box__link:hover { color: #10B981; }
     @media (max-width: 520px) { .author-box { flex-direction: column; } }
+
+    .post-wide { max-width: 1120px; margin: 0 auto; }
+    .post-narrow { max-width: 768px; margin: 0 auto; }
+    .post-hero { margin-top: 8px; margin-bottom: 56px; }
+    .post-hero.has-cover { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+    .post-hero:not(.has-cover) { max-width: 768px; margin-left: auto; margin-right: auto; }
+    .post-hero__cover { aspect-ratio: 16 / 10; border-radius: 20px; overflow: hidden; background: #F1F5F9; box-shadow: 0 20px 50px rgba(15, 23, 42, .10); }
+    .post-hero__cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .post-hero__trail { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #475569; }
+    .post-hero__trail a, .post-hero__trail span.pill { background: #F1F5F9; padding: 6px 14px; border-radius: 9999px; }
+    .post-hero__trail a:hover { color: #0f172a; }
+    .post-hero__meta { font-size: 14px; font-weight: 500; color: #475569; margin-bottom: 14px; }
+    .post-hero__title { font-size: clamp(30px, 4vw, 46px); font-weight: 800; line-height: 1.12; letter-spacing: -.02em; color: #0f172a; margin-bottom: 18px; }
+    .post-hero__excerpt { font-size: 17px; line-height: 1.65; color: #334155; margin-bottom: 24px; }
+    .post-hero__author { display: flex; align-items: center; gap: 12px; }
+    .post-hero__author img, .post-hero__author .initial { width: 44px; height: 44px; border-radius: 9999px; object-fit: cover; flex-shrink: 0; }
+    .post-hero__author .initial { background: #E2E8F0; color: #475569; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .post-hero__by { font-size: 12px; color: #64748B; }
+    .post-hero__name { font-size: 15px; font-weight: 700; color: #0f172a; }
+    .post-hero__role { font-size: 12px; color: #64748B; }
+    @media (max-width: 860px) { .post-hero.has-cover { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
+
+    .key-points { margin-bottom: 48px; padding: 32px; border-radius: 24px; background: #fff; border: 1px solid #e2e8f0; }
+    .key-points__title { font-size: 22px; font-weight: 700; color: #0f172a; margin-bottom: 18px; }
+    .key-points ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+    .key-points li { position: relative; padding-left: 34px; font-size: 16px; line-height: 1.65; color: #1e293b; }
+    .key-points li::before { content: ''; position: absolute; left: 0; top: 4px; width: 20px; height: 20px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23059669' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") no-repeat center / contain; }
+    .key-points a { color: #059669; text-decoration: underline; }
+    @media (max-width: 520px) { .key-points { padding: 24px; } }
   </style>
 </head>
 <body class="bg-[#fafafa] font-sans antialiased text-[#0f172a] selection:bg-[#10B981] selection:text-white relative">
@@ -183,7 +212,8 @@ if ($post !== null) {
     </div>
 
     <!-- ARTICLE -->
-    <article class="pt-[200px] pb-[160px] max-w-3xl mx-auto px-4">
+    <article class="pt-[200px] pb-[160px] px-4">
+      <div class="post-wide">
       <nav aria-label="Breadcrumb" class="fade-in-up text-[#475569] text-[14px] font-medium mb-[32px]">
         <ol class="flex flex-wrap items-center gap-[8px]">
           <li><a href="/" class="hover:text-[#0f172a] transition-colors">Home</a></li>
@@ -202,26 +232,55 @@ if ($post !== null) {
         <p class="text-[#475569] text-[16px] mb-[24px]">This post may have been moved or removed.</p>
         <a href="/blog" class="inline-flex items-center gap-[8px] bg-[#111827] text-white px-[24px] py-[12px] rounded-[14px] font-medium text-[14px] hover:bg-[#1E293B] transition-all duration-300">Back to Blog</a>
       </div>
+      </div>
 <?php else: ?>
-      <div>
-        <div class="fade-in-up delay-100 flex items-center gap-[12px] mb-[24px]">
-          <span class="font-bold text-[13px] uppercase tracking-wider px-[12px] py-[6px] rounded-full border <?= fb_h(implode(' ', $style)) ?>"><?= fb_h($post['category'] ?: 'General') ?></span>
-          <time datetime="<?= fb_h($dateIso) ?>" class="text-[#475569] text-[14px] font-medium"><?= fb_h(fb_date_long($post['date'])) ?></time>
-        </div>
-        <h1 class="fade-in-up delay-100 text-[40px] md:text-[56px] font-extrabold text-[#0f172a] leading-[1.1] tracking-tight mb-[32px]"><?= fb_h($post['title']) ?></h1>
-        <div class="fade-in-up delay-200 flex items-center gap-[16px] mb-[40px] pb-[40px] border-b border-[#e2e8f0]">
-<?php if ($authorImg !== ''): ?>
-          <img src="/<?= fb_h($authorImg) ?>" alt="<?= fb_h($post['author']) ?>" width="48" height="48" class="w-[48px] h-[48px] rounded-full object-cover shrink-0">
-<?php else: ?>
-          <div class="w-[48px] h-[48px] rounded-full bg-[#E2E8F0] flex items-center justify-center text-[#475569] font-bold text-[16px]"><?= fb_h(mb_substr($post['author'] ?: '?', 0, 1)) ?></div>
-<?php endif; ?>
-          <div>
-            <div class="text-[#0f172a] font-bold text-[15px]"><?= fb_h($post['author'] ?: 'FlipBite Team') ?></div>
-            <div class="text-[#475569] text-[13px]"><?= fb_h($post['author_role']) ?></div>
-          </div>
-        </div>
+<?php
+    $hasUpdate = $modIso !== '' && $modIso !== $dateIso;
+    $metaDate = $hasUpdate ? $modIso : $dateIso;
+?>
+        <header class="post-hero<?= $post['image'] !== '' ? ' has-cover' : '' ?>">
 <?php if ($post['image'] !== ''): ?>
-        <img src="/<?= fb_h(ltrim($post['image'], '/')) ?>" alt="<?= fb_h($post['title']) ?>" class="fade-in-up delay-200 w-full h-auto max-h-[420px] object-cover rounded-[24px] mb-[48px]">
+          <div class="post-hero__cover fade-in-up delay-100">
+            <img src="/<?= fb_h(ltrim($post['image'], '/')) ?>" alt="<?= fb_h($post['title']) ?>" fetchpriority="high">
+          </div>
+<?php endif; ?>
+          <div class="post-hero__text fade-in-up delay-100">
+            <div class="post-hero__trail">
+              <a href="/blog">Blog</a><span aria-hidden="true">&rsaquo;</span><span class="pill"><?= fb_h($post['category'] ?: 'General') ?></span>
+            </div>
+            <p class="post-hero__meta"><?= $hasUpdate ? 'Last updated' : 'Published' ?> <time datetime="<?= fb_h($metaDate) ?>"><?= fb_h(fb_date_long($metaDate)) ?></time> &middot; <?= (int) $post['read_time'] ?> min read</p>
+            <h1 class="post-hero__title"><?= fb_h($post['title']) ?></h1>
+<?php if ($post['excerpt'] !== ''): ?>
+            <p class="post-hero__excerpt"><?= fb_h($post['excerpt']) ?></p>
+<?php endif; ?>
+            <div class="post-hero__author">
+<?php if ($authorImg !== ''): ?>
+              <img src="/<?= fb_h($authorImg) ?>" alt="<?= fb_h($post['author']) ?>" width="44" height="44">
+<?php else: ?>
+              <div class="initial"><?= fb_h(mb_substr($post['author'] ?: '?', 0, 1)) ?></div>
+<?php endif; ?>
+              <div>
+                <div class="post-hero__by">Written by</div>
+                <div class="post-hero__name"><?= fb_h($post['author'] ?: 'FlipBite Team') ?></div>
+<?php if ($post['author_role'] !== ''): ?>
+                <div class="post-hero__role"><?= fb_h($post['author_role']) ?></div>
+<?php endif; ?>
+              </div>
+            </div>
+          </div>
+        </header>
+      </div>
+
+      <div class="post-narrow">
+<?php if ($post['key_points']): ?>
+        <section class="key-points fade-in-up delay-200" aria-label="Key points">
+          <h2 class="key-points__title">Key points</h2>
+          <ul>
+<?php foreach ($post['key_points'] as $point): ?>
+            <li><?= fb_md_inline($point) ?></li>
+<?php endforeach; ?>
+          </ul>
+        </section>
 <?php endif; ?>
         <div id="article-body" class="fade-in-up delay-200">
 <?= fb_markdown($post['body']) ?>

@@ -27,6 +27,13 @@ if ($authorUrl !== '' && !preg_match('#^[a-z][a-z0-9+.-]*:#i', $authorUrl)) {
 if (strlen($authorUrl) > 300 || !filter_var($authorUrl, FILTER_VALIDATE_URL) || !preg_match('#^https?://#i', $authorUrl)) {
     $authorUrl = '';
 }
+// Key points: one per line, stored as a one-line JSON array. Capped so the box stays scannable.
+$keyPoints = [];
+foreach (preg_split('/\r?\n/', (string) ($_POST['key_points'] ?? '')) as $line) {
+    $line = trim(preg_replace('/^\s*(?:[-*•✓✔]\s+)/u', '', trim($line)));
+    if ($line !== '') $keyPoints[] = mb_substr($line, 0, 300);
+}
+$keyPoints = array_slice($keyPoints, 0, 8);
 $featured = isset($_POST['featured']) ? 'true' : 'false';
 $body = trim($_POST['body'] ?? '');
 $existingImage = trim($_POST['existing_image'] ?? '');
@@ -103,9 +110,15 @@ function yamlEscape($value) {
     return '"' . $value . '"';
 }
 
-// Keep the "updated" date (used for dateModified in the sitemap and schema) if the post already has one.
+// "Last updated" date: use the form value if the field was sent (empty clears it); otherwise keep
+// whatever the post already has, so a stale form can't wipe it.
 $updated = '';
-if (is_file($postsDir . '/' . $slug . '.md')) {
+if (array_key_exists('updated', $_POST)) {
+    $postedUpdated = trim((string) $_POST['updated']);
+    if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $postedUpdated) && strtotime($postedUpdated) !== false) {
+        $updated = $postedUpdated;
+    }
+} elseif (is_file($postsDir . '/' . $slug . '.md')) {
     $existing = (string) file_get_contents($postsDir . '/' . $slug . '.md');
     if (preg_match('/^updated:\s*"?([^"\r\n]*)"?\s*$/m', $existing, $um)) {
         $updated = trim($um[1]);
@@ -123,6 +136,7 @@ $frontmatter .= "author_role: " . yamlEscape($authorRole) . "\n";
 $frontmatter .= "author_bio: " . yamlEscape($authorBio) . "\n";
 $frontmatter .= "author_image: " . yamlEscape($authorImage) . "\n";
 $frontmatter .= "author_url: " . yamlEscape($authorUrl) . "\n";
+if ($keyPoints) $frontmatter .= "key_points: " . json_encode($keyPoints, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n";
 $frontmatter .= "featured: " . $featured . "\n";
 $frontmatter .= "image: " . yamlEscape($image) . "\n";
 $frontmatter .= "---\n\n";

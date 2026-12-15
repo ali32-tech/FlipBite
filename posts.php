@@ -23,6 +23,7 @@ if (is_dir($postsDir)) {
             'author' => 'FlipBite Team',
             'author_role' => '',
             'image' => '',
+            'read_time' => 1,
             'featured' => false,
         ];
 
@@ -45,6 +46,9 @@ if (is_dir($postsDir)) {
             }
         }
 
+        $bodyText = preg_replace('/^---\r?\n.*?\r?\n---\r?\n?/s', '', $raw, 1);
+        $wordCount = preg_match_all('/[\p{L}\p{N}][\p{L}\p{N}\'’-]*/u', (string) $bodyText);
+        $data['read_time'] = max(1, (int) ceil(($wordCount ?: 0) / 220));
         $posts[] = $data;
     }
 }
