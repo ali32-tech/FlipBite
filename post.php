@@ -113,8 +113,9 @@ if ($post !== null) {
     .post-hero { margin-top: 8px; margin-bottom: 56px; }
     .post-hero.has-cover { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; }
     .post-hero:not(.has-cover) { max-width: 768px; margin-left: auto; margin-right: auto; }
-    .post-hero__cover { aspect-ratio: 16 / 10; border-radius: 20px; overflow: hidden; background: #F1F5F9; box-shadow: 0 20px 50px rgba(15, 23, 42, .10); }
-    .post-hero__cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    /* The cover is shown whole at its own shape (never cropped), so any size or ratio of image fits. */
+    .post-hero__cover { border-radius: 20px; overflow: hidden; background: #F1F5F9; box-shadow: 0 20px 50px rgba(15, 23, 42, .10); }
+    .post-hero__cover img { width: 100%; height: auto; max-height: 560px; object-fit: contain; display: block; }
     .post-hero__trail { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #475569; }
     .post-hero__trail a, .post-hero__trail span.pill { background: #F1F5F9; padding: 6px 14px; border-radius: 9999px; }
     .post-hero__trail a:hover { color: #0f172a; }
