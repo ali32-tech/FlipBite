@@ -9,12 +9,17 @@ if (is_dir($postsDir)) {
         if (substr($file, -3) !== '.md') continue;
         $slug = substr($file, 0, -3);
         $raw = file_get_contents($postsDir . '/' . $file);
-        $data = ['slug' => $slug, 'title' => $slug, 'date' => '', 'category' => 'General', 'excerpt' => '', 'author' => '', 'author_role' => '', 'author_bio' => '', 'author_image' => '', 'author_url' => '', 'featured' => false, 'image' => '', 'body' => $raw];
+        $data = ['slug' => $slug, 'title' => $slug, 'date' => '', 'category' => 'General', 'excerpt' => '', 'author' => '', 'author_role' => '', 'author_bio' => '', 'author_image' => '', 'author_url' => '', 'key_points' => [], 'toc' => null, 'updated' => '', 'featured' => false, 'image' => '', 'body' => $raw];
         if (preg_match('/^---\r?\n(.*?)\r?\n---\r?\n?(.*)$/s', $raw, $m)) {
             $data['body'] = trim($m[2]);
             foreach (preg_split('/\r?\n/', $m[1]) as $line) {
                 if (preg_match('/^([a-zA-Z0-9_]+):\s*(.*)$/', $line, $lm)) {
                     $value = trim($lm[2]);
+                    if ($lm[1] === 'key_points') {
+                        $decoded = json_decode($value, true);
+                        $data['key_points'] = is_array($decoded) ? array_values(array_filter(array_map(fn($x) => is_string($x) ? trim($x) : '', $decoded), 'strlen')) : [];
+                        continue;
+                    }
                     if (strlen($value) >= 2 && str_starts_with($value, '"') && str_ends_with($value, '"')) {
                         // Double-quoted values are written by save.php, which escapes \ and ".
                         $value = preg_replace('/\\\\(["\\\\])/', '$1', substr($value, 1, -1));
@@ -115,7 +120,14 @@ $authorSrc = $editPost ?? $authorDefaults;
           </div>
 
           <div>
-            <label class="block text-[13px] font-bold text-[#475569] mb-[6px]">Short Excerpt (shown on the blog list)</label>
+            <label class="block text-[13px] font-bold text-[#475569] mb-[6px]" for="updated-date">Last Updated (optional)</label>
+            <input type="date" name="updated" id="updated-date" value="<?= htmlspecialchars($editPost['updated'] ?? '') ?>"
+              class="w-full md:w-[calc(50%-8px)] px-[14px] py-[10px] rounded-[10px] border border-[#e2e8f0] text-[15px] focus:outline-none focus:border-[#10B981]">
+            <div class="mt-[4px] text-[12px] text-[#94A3B8]">Shown on the post as "Last updated". Leave empty to show the publish date.</div>
+          </div>
+
+          <div>
+            <label class="block text-[13px] font-bold text-[#475569] mb-[6px]">Short Excerpt (shown on the blog list and under the post title)</label>
             <textarea name="excerpt" rows="2" required
               class="w-full px-[14px] py-[10px] rounded-[10px] border border-[#e2e8f0] text-[15px] focus:outline-none focus:border-[#10B981]"><?= htmlspecialchars($editPost['excerpt'] ?? '') ?></textarea>
           </div>
@@ -174,6 +186,7 @@ $authorSrc = $editPost ?? $authorDefaults;
 
           <div>
             <label class="block text-[13px] font-bold text-[#475569] mb-[6px]">Cover Image (optional)</label>
+            <div class="mb-[8px] text-[12px] text-[#94A3B8]">Shown large at the top of the post, next to the title, and on the blog cards. Landscape works best, around 1600 x 1000 px (16:10).</div>
             <?php if (!empty($editPost['image'])): ?>
               <div class="flex items-center gap-[12px] mb-[10px]">
                 <img src="../<?= htmlspecialchars($editPost['image']) ?>" alt="Current cover image" class="w-[80px] h-[60px] object-cover rounded-[8px] border border-[#e2e8f0]">
@@ -184,6 +197,23 @@ $authorSrc = $editPost ?? $authorDefaults;
             <?php endif; ?>
             <input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif"
               class="w-full text-[14px] file:mr-[12px] file:px-[14px] file:py-[8px] file:rounded-[10px] file:border-0 file:bg-[#F1F5F9] file:text-[#0f172a] file:font-medium file:text-[13px] hover:file:bg-[#E2E8F0]">
+          </div>
+
+          <div>
+            <label class="block text-[13px] font-bold text-[#475569] mb-[6px]" for="key-points">Key Points (optional)</label>
+            <textarea name="key_points" id="key-points" rows="5"
+              placeholder="One point per line, for example:&#10;About 80% of callers hang up instead of leaving a voicemail.&#10;An answering service engages every caller and captures their details."
+              class="w-full px-[14px] py-[10px] rounded-[10px] border border-[#e2e8f0] text-[15px] focus:outline-none focus:border-[#10B981]"><?= htmlspecialchars(implode("\n", $editPost['key_points'] ?? [])) ?></textarea>
+            <div class="mt-[4px] text-[12px] text-[#94A3B8]">Shown as a "Key points" box with check marks above the post content. One point per line, up to 8. Leave empty to hide the box.</div>
+          </div>
+
+          <div>
+            <input type="hidden" name="toc_present" value="1">
+            <label class="flex items-center gap-[8px] text-[14px] font-medium text-[#475569]">
+              <input type="checkbox" name="toc" value="1" <?= (!$editPost || ($editPost['toc'] ?? null) !== false) ? 'checked' : '' ?>>
+              Show a table of contents
+            </label>
+            <div class="mt-[4px] text-[12px] text-[#94A3B8]">Built automatically from the headings in your post (use the "Heading" button below). Needs at least 2 headings to appear.</div>
           </div>
 
           <div>

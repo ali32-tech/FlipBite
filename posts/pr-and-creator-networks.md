@@ -5,6 +5,7 @@ category: "Influencer"
 excerpt: "Leveraging YouTube signals for off-page domain dominance."
 author: "Alex Mercer"
 author_role: "Lead Search Architect"
+key_points: ["In 2026 the highest-performing campaigns treat digital PR and influencer marketing as a single, coordinated function.", "Creator content now gets indexed, cited and linked to at a scale that rivals traditional press placements.", "Brief creators the way you brief journalists: a clear narrative angle, supporting data and a natural link-back opportunity.", "The result is a link and mention profile built from real audience relationships instead of manufactured placements."]
 featured: false
 ---
 

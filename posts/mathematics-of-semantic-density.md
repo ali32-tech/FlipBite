@@ -5,6 +5,7 @@ category: "Research"
 excerpt: "How large language models are fundamentally changing how we measure and construct entity-based content clusters."
 author: "Alex Mercer"
 author_role: "Lead Search Architect"
+key_points: ["Search engines no longer rank pages on keyword frequency alone. In 2026 they evaluate **semantic density**: how tightly a page's entities and concepts cluster around one topic.", "High semantic density signals topical authority to modern retrieval systems.", "Pages that score above our internal threshold consistently outperform thinner, keyword-stuffed content, even when the thinner page has more backlinks.", "Write for entity coverage, not keywords: build content clusters where every supporting page reinforces the same core concepts."]
 featured: true
 ---
 

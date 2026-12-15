@@ -25,6 +25,9 @@ function fb_parse_post(string $raw, string $slug): array {
         'author_bio' => '',
         'author_image' => '',
         'author_url' => '',
+        'key_points' => [],
+        'toc' => null, // true/false when set in the admin, null (auto) for older posts
+        'read_time' => 1,
         'updated' => '',
         'image' => '',
         'featured' => false,
@@ -35,6 +38,11 @@ function fb_parse_post(string $raw, string $slug): array {
         foreach (preg_split('/\r?\n/', $m[1]) as $line) {
             if (!preg_match('/^([a-zA-Z0-9_]+):\s*(.*)$/', $line, $lm)) continue;
             $value = trim($lm[2]);
+            if ($lm[1] === 'key_points') {
+                // Stored as a one-line JSON array of strings.
+                $data['key_points'] = fb_clean_points(json_decode($value, true));
+                continue;
+            }
             if (strlen($value) >= 2 && $value[0] === '"' && substr($value, -1) === '"') {
                 // Written by the admin's save.php, which escapes \ and ".
                 $value = preg_replace('/\\\\(["\\\\])/', '$1', substr($value, 1, -1));
@@ -48,7 +56,24 @@ function fb_parse_post(string $raw, string $slug): array {
             $data[$lm[1]] = $value;
         }
     }
+    $data['read_time'] = fb_read_minutes($body);
     return [$data, trim($body)];
+}
+
+// Key points are a list of short strings; drop anything else and blank entries.
+function fb_clean_points($value): array {
+    if (!is_array($value)) return [];
+    $out = [];
+    foreach ($value as $item) {
+        if (is_string($item) && trim($item) !== '') $out[] = trim($item);
+    }
+    return $out;
+}
+
+// Estimated reading time in whole minutes (about 220 words per minute, never less than 1).
+function fb_read_minutes(string $body): int {
+    $words = preg_match_all('/[\p{L}\p{N}][\p{L}\p{N}\'’-]*/u', $body);
+    return max(1, (int) ceil(($words ?: 0) / 220));
 }
 
 function fb_get_post(string $slug): ?array {
@@ -159,7 +184,11 @@ function fb_md_url(string $url): string {
     return '';
 }
 
-function fb_markdown(string $md): string {
+// Renders markdown to HTML. Every heading gets an id, and if $toc is passed it is filled with
+// ['level' => 2|3, 'id' => ..., 'text' => ...] entries for h2/h3 headings (for a table of contents).
+function fb_markdown(string $md, ?array &$toc = null): string {
+    $toc = [];
+    $usedIds = [];
     $lines = preg_split('/\r?\n/', str_replace("\t", '    ', $md));
     $html = '';
     $para = [];
@@ -195,7 +224,13 @@ function fb_markdown(string $md): string {
         if (preg_match('/^(#{1,6})\s+(.+?)\s*#*$/', $line, $m)) {
             $flushAll();
             $level = max(2, min(4, strlen($m[1]) + (strlen($m[1]) === 1 ? 1 : 0)));
-            $html .= "<h$level>" . fb_md_inline($m[2]) . "</h$level>\n";
+            $plain = trim(html_entity_decode(strip_tags(fb_md_inline($m[2])), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            $id = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower(iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $plain) ?: $plain)), '-') ?: 'section';
+            $base = $id;
+            for ($dup = 2; isset($usedIds[$id]); $dup++) $id = $base . '-' . $dup;
+            $usedIds[$id] = true;
+            if ($level <= 3) $toc[] = ['level' => $level, 'id' => $id, 'text' => $plain];
+            $html .= "<h$level id=\"" . fb_h($id) . "\">" . fb_md_inline($m[2]) . "</h$level>\n";
             continue;
         }
         if (preg_match('/^(-{3,}|\*{3,}|_{3,})$/', trim($line))) { $flushAll(); $html .= "<hr>\n"; continue; }

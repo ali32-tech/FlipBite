@@ -27,7 +27,7 @@ function fb_featured_card(array $post): string {
               <span class="<?= $t ?> font-bold text-[11px] uppercase tracking-wider <?= $bg ?> px-[12px] py-[6px] rounded-full border <?= $bd ?>"><?= fb_h($post['category']) ?></span>
             </div>
             <div class="relative z-10 p-[32px] md:p-[48px] w-full md:max-w-[720px]">
-              <span class="text-white/70 text-[13px] font-medium"><?= fb_h(fb_date_long($post['date'])) ?></span>
+              <span class="text-white/70 text-[13px] font-medium"><?= fb_h(fb_date_long($post['date'])) ?> &middot; <?= (int) $post['read_time'] ?> min read</span>
               <h2 class="text-[28px] md:text-[42px] font-bold text-white leading-[1.1] mt-[8px] mb-[16px] group-hover:text-[#A7F3D0] transition-colors duration-300"><?= fb_h($post['title']) ?></h2>
               <p class="text-white/80 text-[15px] md:text-[17px] leading-relaxed mb-[24px] max-w-[560px]"><?= fb_h($post['excerpt']) ?></p>
               <div class="flex items-center gap-[12px]">
@@ -56,7 +56,7 @@ function fb_grid_card(array $post, string $delayClass): string {
               <span class="absolute top-[14px] left-[14px] <?= $t ?> font-bold text-[11px] uppercase tracking-wider <?= $bg ?> px-[10px] py-[4px] rounded-full border <?= $bd ?>"><?= fb_h($post['category']) ?></span>
             </div>
             <div class="p-[24px]">
-              <span class="text-[#94A3B8] text-[12px] font-medium"><?= fb_h(fb_date_long($post['date'])) ?></span>
+              <span class="text-[#94A3B8] text-[12px] font-medium"><?= fb_h(fb_date_long($post['date'])) ?> &middot; <?= (int) $post['read_time'] ?> min read</span>
               <h3 class="text-[19px] font-bold text-[#0f172a] mt-[6px] mb-[10px] leading-[1.3] group-hover:text-[#10B981] transition-colors"><?= fb_h($post['title']) ?></h3>
               <p class="text-[#475569] text-[14px] leading-relaxed mb-[16px] line-clamp-3"><?= fb_h($post['excerpt']) ?></p>
               <span class="inline-flex items-center gap-[6px] text-[#0f172a] text-[13px] font-bold group-hover:gap-[10px] transition-all">
@@ -438,7 +438,7 @@ $graph = [
               <span class="${style.text} font-bold text-[11px] uppercase tracking-wider ${style.bg} px-[12px] py-[6px] rounded-full border ${style.border}">${post.category}</span>
             </div>
             <div class="relative z-10 p-[32px] md:p-[48px] w-full md:max-w-[720px]">
-              <span class="text-white/70 text-[13px] font-medium">${formatDate(post.date)}</span>
+              <span class="text-white/70 text-[13px] font-medium">${formatDate(post.date)} &middot; ${post.read_time || 1} min read</span>
               <h2 class="text-[28px] md:text-[42px] font-bold text-white leading-[1.1] mt-[8px] mb-[16px] group-hover:text-[#A7F3D0] transition-colors duration-300">${post.title}</h2>
               <p class="text-white/80 text-[15px] md:text-[17px] leading-relaxed mb-[24px] max-w-[560px]">${post.excerpt}</p>
               <div class="flex items-center gap-[12px]">
@@ -464,7 +464,7 @@ $graph = [
               <span class="absolute top-[14px] left-[14px] ${style.text} font-bold text-[11px] uppercase tracking-wider ${style.bg} px-[10px] py-[4px] rounded-full border ${style.border}">${post.category}</span>
             </div>
             <div class="p-[24px]">
-              <span class="text-[#94A3B8] text-[12px] font-medium">${formatDate(post.date)}</span>
+              <span class="text-[#94A3B8] text-[12px] font-medium">${formatDate(post.date)} &middot; ${post.read_time || 1} min read</span>
               <h3 class="text-[19px] font-bold text-[#0f172a] mt-[6px] mb-[10px] leading-[1.3] group-hover:text-[#10B981] transition-colors">${post.title}</h3>
               <p class="text-[#475569] text-[14px] leading-relaxed mb-[16px] line-clamp-3">${post.excerpt}</p>
               <span class="inline-flex items-center gap-[6px] text-[#0f172a] text-[13px] font-bold group-hover:gap-[10px] transition-all">

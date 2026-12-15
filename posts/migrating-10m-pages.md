@@ -6,6 +6,7 @@ category: "Technical"
 excerpt: "A phased migration framework for enterprise Next.js applications, built to protect organic traffic."
 author: "Alex Mercer"
 author_role: "Lead Search Architect"
+key_points: ["Phase 1: crawl both the legacy and the new site to confirm every URL, redirect and canonical has a 1:1 mapping before launch.", "Phase 2: shift traffic in 10% increments over two weeks, monitoring indexation rate and crawl budget at each stage.", "Phase 3: use server logs to confirm Googlebot crawls the new URL structure at the expected rate, with no spikes in 404s or soft-404s.", "Compare post-launch traffic against a 90-day rolling average. Results will differ from site to site."]
 featured: false
 ---
 
