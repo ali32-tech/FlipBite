@@ -23,6 +23,8 @@ function fb_parse_post(string $raw, string $slug): array {
         'author' => 'FlipBite Team',
         'author_role' => '',
         'author_bio' => '',
+        'author_image' => '',
+        'author_url' => '',
         'updated' => '',
         'image' => '',
         'featured' => false,
@@ -105,6 +107,12 @@ function fb_org_node(): array {
 function fb_post_modified(array $post): string {
     $u = fb_date_iso((string) ($post['updated'] ?? ''));
     return $u !== '' ? $u : fb_date_iso((string) $post['date']);
+}
+
+// Only http(s) URLs are allowed for links stored in frontmatter; anything else becomes ''.
+function fb_safe_url(string $url): string {
+    $url = trim($url);
+    return (filter_var($url, FILTER_VALIDATE_URL) && preg_match('#^https?://#i', $url)) ? $url : '';
 }
 
 function fb_post_url(string $slug): string {
