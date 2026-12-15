@@ -6,17 +6,9 @@ excerpt: "Listicles are still cited by every major AI engine, but not equally. A
 author: "FlipBite Team"
 author_role: ""
 image: "posts/images/listicle-citations-cover-plain.png"
+key_points: ["**Every major engine still cites listicles, but unequally.** [Position Digital](https://www.position.digital/blog/what-content-works-best-in-ai-search/) put them at 31.9% of Perplexity citations, 24.5% of Gemini and 17.7% of ChatGPT, though it doesn't say what those percentages are measured against.", "**The size of ChatGPT's pullback is unsettled.** [Seer](https://www.seerinteractive.com/insights/the-listicle-window-is-closing-in-ai-search-30-decline-mom) saw ChatGPT listicle citations fall 30% from December to January, and [Discovered Labs](https://discoveredlabs.com/blog/chatgpt-stopped-citing-listicles) saw listicle share fall from 6.0% to 1.0%. The two differ mostly in what they measured.", "**A few strong placements beat many weak ones.** In B2B SaaS, [Peec](https://peec.ai/blog/the-listicle-rank-effect-what-nearly-200-000-ai-responses-across-8-ai-engines-reveal-about-brand-visibility) found rank 1 in a frequently cited third-party list added 16.5 percentage points to the chance of being mentioned. That is an association, not proof of cause.", "**Being cited is not being recommended.** [Lily Ray](https://lilyraynyc.substack.com/p/why-calling-yourself-the-best-could) found Google cited a brand's own self-promotional list but left the brand out of its answer 69% of the time.", "**Cited lists tend to be recent and long.** [Ahrefs](https://ahrefs.com/blog/best-lists-research/) found 79.1% of cited lists had been updated in 2025, and Seer's growing lists had 10 to 20 entries instead of 5 to 8.", "**Click data is thin.** We found none specific to AI-cited listicles, so don't price a placement on the visits it sends."]
 featured: false
 ---
-
-## Key takeaways
-
-- **Every major engine still cites listicles, but unequally.** [Position Digital](https://www.position.digital/blog/what-content-works-best-in-ai-search/) put them at 31.9% of Perplexity citations, 24.5% of Gemini and 17.7% of ChatGPT, though it doesn't say what those percentages are measured against.
-- **The size of ChatGPT's pullback is unsettled.** [Seer](https://www.seerinteractive.com/insights/the-listicle-window-is-closing-in-ai-search-30-decline-mom) saw ChatGPT listicle citations fall 30% from December to January, and [Discovered Labs](https://discoveredlabs.com/blog/chatgpt-stopped-citing-listicles) saw listicle share fall from 6.0% to 1.0%. The two differ mostly in what they measured.
-- **A few strong placements beat many weak ones.** In B2B SaaS, [Peec](https://peec.ai/blog/the-listicle-rank-effect-what-nearly-200-000-ai-responses-across-8-ai-engines-reveal-about-brand-visibility) found rank 1 in a frequently cited third-party list added 16.5 percentage points to the chance of being mentioned. That is an association, not proof of cause.
-- **Being cited is not being recommended.** [Lily Ray](https://lilyraynyc.substack.com/p/why-calling-yourself-the-best-could) found Google cited a brand's own self-promotional list but left the brand out of its answer 69% of the time.
-- **Cited lists tend to be recent and long.** [Ahrefs](https://ahrefs.com/blog/best-lists-research/) found 79.1% of cited lists had been updated in 2025, and Seer's growing lists had 10 to 20 entries instead of 5 to 8.
-- **Click data is thin.** We found none specific to AI-cited listicles, so don't price a placement on the visits it sends.
 
 Everything here comes from other people's studies, and FlipBite sells placements in lists like these.
 

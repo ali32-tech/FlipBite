@@ -31,7 +31,7 @@ if (strlen($authorUrl) > 300 || !filter_var($authorUrl, FILTER_VALIDATE_URL) || 
 $keyPoints = [];
 foreach (preg_split('/\r?\n/', (string) ($_POST['key_points'] ?? '')) as $line) {
     $line = trim(preg_replace('/^\s*(?:[-*•✓✔]\s+)/u', '', trim($line)));
-    if ($line !== '') $keyPoints[] = mb_substr($line, 0, 300);
+    if ($line !== '') $keyPoints[] = mb_substr($line, 0, 600);
 }
 $keyPoints = array_slice($keyPoints, 0, 8);
 $featured = isset($_POST['featured']) ? 'true' : 'false';
