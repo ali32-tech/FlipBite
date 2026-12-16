@@ -58,6 +58,13 @@ if ($post !== null) {
 ?><!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- Google tag (GTM-T7QFBT7C) -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-T7QFBT7C"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= fb_h($pageTitle) ?></title>
