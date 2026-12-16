@@ -4,65 +4,39 @@
 require __DIR__ . '/posts-lib.php';
 
 $posts = fb_all_posts();
-$featured = null;
-foreach ($posts as $p) { if (!empty($p['featured'])) { $featured = $p; break; } }
-if ($featured === null && $posts) $featured = $posts[0];
-$rest = array_values(array_filter($posts, fn($p) => !$featured || $p['slug'] !== $featured['slug']));
-
-function fb_featured_card(array $post): string {
-    [$t, $bg, $bd] = fb_category_style($post['category']);
-    $url = '/blog/' . rawurlencode($post['slug']);
-    $cover = $post['image'] !== ''
-        ? '<img src="/' . fb_h(ltrim($post['image'], '/')) . '" alt="' . fb_h($post['title']) . '" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000">'
-        : '<div class="absolute inset-0 bg-gradient-to-br from-[#0f172a] via-[#1E293B] to-[#10B981]/40"></div>
-             <div class="absolute inset-0 flex items-center justify-center opacity-20 group-hover:scale-110 transition-transform duration-700">
-               <svg width="90" height="90" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
-             </div>';
-    ob_start(); ?>
-          <a href="<?= fb_h($url) ?>" class="relative rounded-[32px] overflow-hidden group cursor-pointer flex items-end min-h-[420px] md:min-h-[480px] shadow-[0_20px_60px_rgba(15,23,42,0.12)]">
-            <?= $cover ?>
-            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent"></div>
-            <div class="absolute top-[24px] left-[24px] flex items-center gap-[10px]">
-              <span class="bg-white/95 backdrop-blur-sm text-[#0f172a] font-bold text-[11px] uppercase tracking-wider px-[12px] py-[6px] rounded-full">Featured</span>
-              <span class="<?= $t ?> font-bold text-[11px] uppercase tracking-wider <?= $bg ?> px-[12px] py-[6px] rounded-full border <?= $bd ?>"><?= fb_h($post['category']) ?></span>
-            </div>
-            <div class="relative z-10 p-[32px] md:p-[48px] w-full md:max-w-[720px]">
-              <span class="text-white/70 text-[13px] font-medium"><?= fb_h(fb_date_long($post['date'])) ?> &middot; <?= (int) $post['read_time'] ?> min read</span>
-              <h2 class="text-[28px] md:text-[42px] font-bold text-white leading-[1.1] mt-[8px] mb-[16px] group-hover:text-[#A7F3D0] transition-colors duration-300"><?= fb_h($post['title']) ?></h2>
-              <p class="text-white/80 text-[15px] md:text-[17px] leading-relaxed mb-[24px] max-w-[560px]"><?= fb_h($post['excerpt']) ?></p>
-              <div class="flex items-center gap-[12px]">
-                <div class="w-[36px] h-[36px] rounded-full bg-white/15 border border-white/30 flex items-center justify-center text-white font-bold text-[14px] shrink-0"><?= fb_h(mb_substr($post['author'] ?: '?', 0, 1)) ?></div>
-                <div>
-                  <div class="text-white font-bold text-[14px]"><?= fb_h($post['author']) ?></div>
-                  <div class="text-white/60 text-[12px]"><?= fb_h($post['author_role']) ?></div>
-                </div>
-              </div>
-            </div>
-          </a>
-<?php
-    return ob_get_clean();
+// Featured posts first, then newest first (the sort is stable, so date order is kept within each group).
+usort($posts, fn($a, $b) => !empty($b['featured']) <=> !empty($a['featured']));
+$categories = [];
+foreach ($posts as $p) {
+    $c = $p['category'] !== '' ? $p['category'] : 'General';
+    if (!in_array($c, $categories, true)) $categories[] = $c;
 }
 
-function fb_grid_card(array $post, string $delayClass): string {
-    [$t, $bg, $bd] = fb_category_style($post['category']);
+// One card template drives the whole page; the filter and search script only shows and hides these cards.
+function fb_blog_card(array $post, int $index): string {
     $url = '/blog/' . rawurlencode($post['slug']);
-    $cover = $post['image'] !== ''
-        ? '<img src="/' . fb_h(ltrim($post['image'], '/')) . '" alt="' . fb_h($post['title']) . '" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition-all duration-500">'
-        : '<div class="w-full h-full flex items-center justify-center"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg></div>';
+    $cat = $post['category'] !== '' ? $post['category'] : 'General';
+    $ts = strtotime($post['date']);
+    $when = $ts ? date('M j, Y', $ts) : '';
+    $search = mb_strtolower($post['title'] . ' ' . $post['excerpt'] . ' ' . $cat);
     ob_start(); ?>
-          <a href="<?= fb_h($url) ?>" class="bg-white rounded-[24px] overflow-hidden group cursor-pointer fade-in-up <?= $delayClass ?> border border-[#e2e8f0] hover:border-[#10B981]/30 hover:shadow-[0_20px_50px_rgba(15,23,42,0.08)] hover:-translate-y-1 transition-all duration-300">
-            <div class="relative h-[190px] bg-[#F1F5F9] overflow-hidden">
-              <?= $cover ?>
-              <span class="absolute top-[14px] left-[14px] <?= $t ?> font-bold text-[11px] uppercase tracking-wider <?= $bg ?> px-[10px] py-[4px] rounded-full border <?= $bd ?>"><?= fb_h($post['category']) ?></span>
+          <a href="<?= fb_h($url) ?>" class="bl-card" data-category="<?= fb_h($cat) ?>" data-search="<?= fb_h($search) ?>">
+            <div class="bl-card__cover">
+<?php if ($post['image'] !== ''): ?>
+              <img src="/<?= fb_h(ltrim($post['image'], '/')) ?>" alt="<?= fb_h($post['title']) ?>"<?= $index >= 3 ? ' loading="lazy"' : '' ?>>
+<?php else: ?>
+              <div class="bl-card__ph" aria-hidden="true">
+                <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+              </div>
+<?php endif; ?>
+<?php if (!empty($post['featured'])): ?>
+              <span class="bl-card__badge">Featured</span>
+<?php endif; ?>
             </div>
-            <div class="p-[24px]">
-              <span class="text-[#94A3B8] text-[12px] font-medium"><?= fb_h(fb_date_long($post['date'])) ?> &middot; <?= (int) $post['read_time'] ?> min read</span>
-              <h3 class="text-[19px] font-bold text-[#0f172a] mt-[6px] mb-[10px] leading-[1.3] group-hover:text-[#10B981] transition-colors"><?= fb_h($post['title']) ?></h3>
-              <p class="text-[#475569] text-[14px] leading-relaxed mb-[16px] line-clamp-3"><?= fb_h($post['excerpt']) ?></p>
-              <span class="inline-flex items-center gap-[6px] text-[#0f172a] text-[13px] font-bold group-hover:gap-[10px] transition-all">
-                Read Article
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-              </span>
+            <div class="bl-card__body">
+              <div class="bl-card__cat"><?= fb_h($cat) ?></div>
+              <h2 class="bl-card__title"><?= fb_h($post['title']) ?></h2>
+              <div class="bl-card__meta"><?= fb_h($when) ?> &middot; <?= (int) $post['read_time'] ?> min read</div>
             </div>
           </a>
 <?php
@@ -131,6 +105,39 @@ $graph = [
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/site.css?v=20261206">
+  <style>
+    [hidden] { display: none !important; }
+    .bl-wrap { max-width: 72rem; margin: 0 auto; padding: 0 16px; }
+    .bl-head { padding: 168px 0 40px; }
+    .bl-eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #64748B; margin-bottom: 20px; }
+    .bl-title { font-size: clamp(36px, 5.4vw, 64px); font-weight: 800; line-height: 1.08; letter-spacing: -.025em; color: #0f172a; max-width: 15em; margin-bottom: 40px; }
+    .bl-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
+    .bl-pills { display: flex; flex-wrap: wrap; gap: 12px; }
+    .bl-pill { appearance: none; cursor: pointer; background: #fff; color: #1e293b; border: 1px solid #e2e8f0; border-radius: 9999px; padding: 12px 22px; font: inherit; font-size: 15px; font-weight: 500; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); transition: border-color .2s, box-shadow .2s, background .2s, color .2s; }
+    .bl-pill:hover { border-color: rgba(16, 185, 129, .5); box-shadow: 0 4px 14px rgba(15, 23, 42, .06); }
+    .bl-pill.is-active { background: #111827; border-color: #111827; color: #fff; }
+    .bl-search { position: relative; display: block; width: 100%; max-width: 240px; }
+    .bl-search svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+    .bl-search input { width: 100%; padding: 12px 16px 12px 44px; border-radius: 9999px; border: 1px solid #e2e8f0; background: #fff; font: inherit; font-size: 15px; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
+    .bl-search input:focus { outline: none; border-color: #10B981; box-shadow: 0 0 0 3px rgba(16, 185, 129, .12); }
+    .bl-gridwrap { padding-bottom: 120px; }
+    .bl-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+    .bl-card { display: block; background: #fff; border: 1px solid #e2e8f0; border-radius: 24px; overflow: hidden; transition: transform .3s, box-shadow .3s, border-color .3s; }
+    .bl-card:hover { transform: translateY(-4px); border-color: rgba(16, 185, 129, .35); box-shadow: 0 20px 50px rgba(15, 23, 42, .08); }
+    .bl-card__cover { position: relative; aspect-ratio: 16 / 10; background: #F1F5F9; overflow: hidden; }
+    .bl-card__cover img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s; }
+    .bl-card:hover .bl-card__cover img { transform: scale(1.03); }
+    .bl-card__ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: rgba(255, 255, 255, .35); background: linear-gradient(135deg, #0f172a 0%, #134e4a 55%, #10B981 130%); }
+    .bl-card__badge { position: absolute; top: 14px; left: 14px; background: rgba(255, 255, 255, .95); color: #0f172a; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 6px 12px; border-radius: 9999px; }
+    .bl-card__body { padding: 24px 24px 26px; }
+    .bl-card__cat { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #475569; margin-bottom: 12px; }
+    .bl-card__title { font-size: 21px; font-weight: 700; line-height: 1.3; letter-spacing: -.01em; color: #0f172a; margin-bottom: 14px; transition: color .2s; }
+    .bl-card:hover .bl-card__title { color: #047857; }
+    .bl-card__meta { font-size: 14px; color: #64748B; }
+    .bl-empty { text-align: center; color: #475569; font-size: 18px; padding: 40px 16px 160px; }
+    @media (max-width: 960px) { .bl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 620px) { .bl-grid { grid-template-columns: minmax(0, 1fr); } .bl-head { padding-top: 140px; } .bl-search { max-width: none; } .bl-pill { padding: 10px 20px; } }
+  </style>
   <link rel="icon" type="image/png" href="/flipbite-logo.png">
 </head>
 <body class="bg-[#fafafa] font-sans antialiased text-[#0f172a] selection:bg-[#10B981] selection:text-white relative overflow-x-hidden">
@@ -211,46 +218,44 @@ $graph = [
     </div>
 
     <!-- HEADER -->
-    <header class="relative pt-[180px] pb-[64px] overflow-hidden">
-      <div class="absolute top-[-10%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-[#A7F3D0] rounded-full blur-[150px] pulse-glow pointer-events-none -z-10 opacity-60"></div>
-      <div class="absolute top-[25%] left-[8%] w-[10px] h-[10px] rounded-full bg-[#3B82F6]/40 float-slow pointer-events-none"></div>
-      <div class="absolute top-[15%] right-[10%] w-[14px] h-[14px] rounded-full bg-[#10B981]/30 float-fast pointer-events-none"></div>
-
-      <div class="max-w-6xl mx-auto px-4 text-center fade-in-up relative z-10">
-        <div class="inline-flex items-center gap-[8px] bg-white px-[16px] py-[8px] rounded-full border border-[#e2e8f0] shadow-sm mb-[24px]">
-          <div class="w-[8px] h-[8px] rounded-full bg-[#3B82F6] animate-pulse"></div>
-          <span class="text-[#0f172a] font-medium text-[13px] tracking-wide uppercase">Intelligence</span>
+    <header class="bl-head">
+      <div class="bl-wrap">
+        <p class="bl-eyebrow">Welcome to the blog</p>
+        <h1 class="bl-title">Research, teardowns, and guides from FlipBite</h1>
+<?php if ($posts): ?>
+        <div class="bl-controls">
+          <div id="category-filters" class="bl-pills" role="group" aria-label="Filter articles by category">
+            <button type="button" class="bl-pill is-active" data-category="All" aria-pressed="true">All</button>
+<?php foreach ($categories as $c): ?>
+            <button type="button" class="bl-pill" data-category="<?= fb_h($c) ?>" aria-pressed="false"><?= fb_h($c) ?></button>
+<?php endforeach; ?>
+          </div>
+          <label class="bl-search">
+            <span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Search articles</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input id="search-input" type="search" placeholder="Search articles..." autocomplete="off">
+          </label>
         </div>
-        <h1 class="text-[48px] md:text-[72px] font-extrabold tracking-tight mb-[20px] leading-[1.05]">Engineering Logs.</h1>
-        <p class="text-[#475569] text-[18px] md:text-[22px] max-w-2xl mx-auto leading-relaxed mb-[40px]">Technical teardowns, algorithmic research, and search architecture insights.</p>
-
-        <!-- Search -->
-        <div class="relative max-w-[440px] mx-auto mb-[28px]">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute left-[18px] top-1/2 -translate-y-1/2 pointer-events-none"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          <input id="search-input" type="text" placeholder="Search articles..."
-            class="w-full pl-[48px] pr-[16px] py-[14px] rounded-full border border-[#e2e8f0] bg-white text-[15px] shadow-sm focus:outline-none focus:border-[#10B981] focus:ring-[3px] focus:ring-[#10B981]/10 transition-all">
-        </div>
-
-        <!-- Category filter -->
-        <div id="category-filters" class="flex flex-wrap items-center justify-center gap-[10px]"></div>
+<?php endif; ?>
       </div>
     </header>
 
-    <!-- FEATURED ARTICLE -->
-    <section id="featured-slot" class="max-w-6xl mx-auto px-4 mb-[64px] fade-in-up delay-100"><?= $featured ? fb_featured_card($featured) : '' ?></section>
-
-    <!-- GRID -->
-    <section id="grid-slot" class="max-w-6xl mx-auto px-4 pb-[100px] grid grid-cols-1 md:grid-cols-3 gap-[28px]"><?php foreach ($rest as $i => $p) { echo fb_grid_card($p, 'delay-' . min(($i + 2) * 100, 400)); } ?></section>
+    <!-- ARTICLES -->
+    <section class="bl-wrap bl-gridwrap">
+<?php if ($posts): ?>
+      <div id="grid-slot" class="bl-grid">
+<?php foreach ($posts as $i => $p) { echo fb_blog_card($p, $i); } ?>
+      </div>
+<?php endif; ?>
+    </section>
 
     <!-- No-results state -->
-    <section id="no-results-slot" class="hidden max-w-2xl mx-auto px-4 pb-[160px] text-center">
-      <p class="text-[#475569] text-[18px]">No articles match your search.</p>
-    </section>
+    <p id="no-results-slot" class="bl-empty" hidden>No articles match your search.</p>
 
+<?php if (!$posts): ?>
     <!-- Empty state (shown only if no posts exist) -->
-    <section id="empty-slot" class="<?= $posts ? 'hidden ' : '' ?>max-w-2xl mx-auto px-4 pb-[160px] text-center">
-      <p class="text-[#475569] text-[18px]">No posts yet — check back soon.</p>
-    </section>
+    <p id="empty-slot" class="bl-empty">No posts yet. Check back soon.</p>
+<?php endif; ?>
 
     <!-- Footer -->
     <footer class="bg-[#F8FAFC] py-[80px] border-t border-[#e2e8f0] z-30">
@@ -390,165 +395,47 @@ $graph = [
       });
     </script>
 
-    <!-- Dynamic post rendering -->
+    <!-- Category filter and search: shows and hides the server-rendered cards -->
     <script>
-      const CATEGORY_STYLES = {
-        Research: { text: 'text-[#10B981]', bg: 'bg-[#F0FDF4]', border: 'border-[#bbf7d0]' },
-        Technical: { text: 'text-[#3B82F6]', bg: 'bg-[#EFF6FF]', border: 'border-[#bfdbfe]' },
-        Authority: { text: 'text-[#8B5CF6]', bg: 'bg-[#F5F3FF]', border: 'border-[#ddd6fe]' },
-        Influencer: { text: 'text-[#F43F5E]', bg: 'bg-[#FFF1F2]', border: 'border-[#fecdd3]' },
-      };
-      const DEFAULT_STYLE = { text: 'text-[#64748B]', bg: 'bg-[#F1F5F9]', border: 'border-[#E2E8F0]' };
+      (function () {
+        var cards = Array.prototype.slice.call(document.querySelectorAll('#grid-slot .bl-card'));
+        var pills = Array.prototype.slice.call(document.querySelectorAll('.bl-pill'));
+        var input = document.getElementById('search-input');
+        var none = document.getElementById('no-results-slot');
+        if (!cards.length) return;
+        var category = 'All';
+        var query = '';
 
-      let ALL_POSTS = [];
-      let activeCategory = 'All';
-      let searchQuery = '';
+        function apply() {
+          var shown = 0;
+          cards.forEach(function (card) {
+            var ok = (category === 'All' || card.dataset.category === category) &&
+                     (!query || card.dataset.search.indexOf(query) !== -1);
+            card.hidden = !ok;
+            if (ok) shown++;
+          });
+          none.hidden = shown !== 0;
+        }
 
-      function formatDate(iso) {
-        if (!iso) return '';
-        const d = new Date(iso);
-        if (isNaN(d)) return iso;
-        return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-      }
-
-      // Built from parts on purpose: a literal "/blog/${...}" string in this script
-      // gets picked up by Googlebot as a URL and reported as a 404 in Search Console.
-      function postHref(slug) {
-        return ['', 'blog', encodeURIComponent(slug)].join('/');
-      }
-
-      function placeholderIcon() {
-        return `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>`;
-      }
-
-      function featuredCardHTML(post) {
-        const style = CATEGORY_STYLES[post.category] || DEFAULT_STYLE;
-        const cover = post.image
-          ? `<img src="${post.image}" alt="${post.title}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000">`
-          : `<div class="absolute inset-0 bg-gradient-to-br from-[#0f172a] via-[#1E293B] to-[#10B981]/40"></div>
-             <div class="absolute inset-0 flex items-center justify-center opacity-20 group-hover:scale-110 transition-transform duration-700">
-               <svg width="90" height="90" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
-             </div>`;
-        return `
-          <a href="${postHref(post.slug)}" class="relative rounded-[32px] overflow-hidden group cursor-pointer flex items-end min-h-[420px] md:min-h-[480px] shadow-[0_20px_60px_rgba(15,23,42,0.12)]">
-            ${cover}
-            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent"></div>
-            <div class="absolute top-[24px] left-[24px] flex items-center gap-[10px]">
-              <span class="bg-white/95 backdrop-blur-sm text-[#0f172a] font-bold text-[11px] uppercase tracking-wider px-[12px] py-[6px] rounded-full">Featured</span>
-              <span class="${style.text} font-bold text-[11px] uppercase tracking-wider ${style.bg} px-[12px] py-[6px] rounded-full border ${style.border}">${post.category}</span>
-            </div>
-            <div class="relative z-10 p-[32px] md:p-[48px] w-full md:max-w-[720px]">
-              <span class="text-white/70 text-[13px] font-medium">${formatDate(post.date)} &middot; ${post.read_time || 1} min read</span>
-              <h2 class="text-[28px] md:text-[42px] font-bold text-white leading-[1.1] mt-[8px] mb-[16px] group-hover:text-[#A7F3D0] transition-colors duration-300">${post.title}</h2>
-              <p class="text-white/80 text-[15px] md:text-[17px] leading-relaxed mb-[24px] max-w-[560px]">${post.excerpt}</p>
-              <div class="flex items-center gap-[12px]">
-                <div class="w-[36px] h-[36px] rounded-full bg-white/15 border border-white/30 flex items-center justify-center text-white font-bold text-[14px] shrink-0">${(post.author || '?').charAt(0)}</div>
-                <div>
-                  <div class="text-white font-bold text-[14px]">${post.author}</div>
-                  <div class="text-white/60 text-[12px]">${post.author_role || ''}</div>
-                </div>
-              </div>
-            </div>
-          </a>`;
-      }
-
-      function gridCardHTML(post, delayClass) {
-        const style = CATEGORY_STYLES[post.category] || DEFAULT_STYLE;
-        const cover = post.image
-          ? `<img src="${post.image}" alt="${post.title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition-all duration-500">`
-          : `<div class="w-full h-full flex items-center justify-center">${placeholderIcon()}</div>`;
-        return `
-          <a href="${postHref(post.slug)}" class="bg-white rounded-[24px] overflow-hidden group cursor-pointer fade-in-up ${delayClass} border border-[#e2e8f0] hover:border-[#10B981]/30 hover:shadow-[0_20px_50px_rgba(15,23,42,0.08)] hover:-translate-y-1 transition-all duration-300">
-            <div class="relative h-[190px] bg-[#F1F5F9] overflow-hidden">
-              ${cover}
-              <span class="absolute top-[14px] left-[14px] ${style.text} font-bold text-[11px] uppercase tracking-wider ${style.bg} px-[10px] py-[4px] rounded-full border ${style.border}">${post.category}</span>
-            </div>
-            <div class="p-[24px]">
-              <span class="text-[#94A3B8] text-[12px] font-medium">${formatDate(post.date)} &middot; ${post.read_time || 1} min read</span>
-              <h3 class="text-[19px] font-bold text-[#0f172a] mt-[6px] mb-[10px] leading-[1.3] group-hover:text-[#10B981] transition-colors">${post.title}</h3>
-              <p class="text-[#475569] text-[14px] leading-relaxed mb-[16px] line-clamp-3">${post.excerpt}</p>
-              <span class="inline-flex items-center gap-[6px] text-[#0f172a] text-[13px] font-bold group-hover:gap-[10px] transition-all">
-                Read Article
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-              </span>
-            </div>
-          </a>`;
-      }
-
-      function renderFilters() {
-        const categories = ['All', ...new Set(ALL_POSTS.map((p) => p.category))];
-        const container = document.getElementById('category-filters');
-        container.innerHTML = categories
-          .map((cat) => {
-            const isActive = cat === activeCategory;
-            return `<button data-category="${cat}" class="filter-pill px-[16px] py-[8px] rounded-full text-[13px] font-bold transition-all ${isActive ? 'bg-[#111827] text-white' : 'bg-white text-[#475569] border border-[#e2e8f0] hover:border-[#10B981]/40'}">${cat}</button>`;
-          })
-          .join('');
-        container.querySelectorAll('.filter-pill').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            activeCategory = btn.dataset.category;
-            render();
+        pills.forEach(function (pill) {
+          pill.addEventListener('click', function () {
+            category = pill.dataset.category;
+            pills.forEach(function (p) {
+              var on = p === pill;
+              p.classList.toggle('is-active', on);
+              p.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+            apply();
           });
         });
-      }
 
-      function render() {
-        const featuredSlot = document.getElementById('featured-slot');
-        const gridSlot = document.getElementById('grid-slot');
-        const noResultsSlot = document.getElementById('no-results-slot');
-
-        const q = searchQuery.trim().toLowerCase();
-        let filtered = ALL_POSTS.filter((p) => {
-          const matchesCategory = activeCategory === 'All' || p.category === activeCategory;
-          const matchesSearch = !q || p.title.toLowerCase().includes(q) || p.excerpt.toLowerCase().includes(q);
-          return matchesCategory && matchesSearch;
-        });
-
-        if (filtered.length === 0) {
-          featuredSlot.innerHTML = '';
-          gridSlot.innerHTML = '';
-          noResultsSlot.classList.remove('hidden');
-          return;
+        if (input) {
+          input.addEventListener('input', function () {
+            query = input.value.trim().toLowerCase();
+            apply();
+          });
         }
-        noResultsSlot.classList.add('hidden');
-
-        const showFeatured = activeCategory === 'All' && !q;
-        let featured = null;
-        let rest = filtered;
-        if (showFeatured) {
-          featured = filtered.find((p) => p.featured) || filtered[0];
-          rest = filtered.filter((p) => p.slug !== featured.slug);
-        }
-
-        featuredSlot.innerHTML = featured ? featuredCardHTML(featured) : '';
-        gridSlot.innerHTML = rest.map((p, i) => gridCardHTML(p, `delay-${Math.min((i + 2) * 100, 400)}`)).join('');
-      }
-
-      document.getElementById('search-input').addEventListener('input', (e) => {
-        searchQuery = e.target.value;
-        render();
-      });
-
-      fetch('posts.php')
-        .then((res) => (res.ok ? res.json() : []))
-        .then((posts) => {
-          if (!posts || posts.length === 0) {
-            document.getElementById('featured-slot').remove();
-            document.getElementById('grid-slot').remove();
-            document.getElementById('category-filters').remove();
-            document.getElementById('search-input').closest('div').remove();
-            document.getElementById('empty-slot').classList.remove('hidden');
-            return;
-          }
-          ALL_POSTS = posts;
-          renderFilters();
-          render();
-        })
-        .catch(() => {
-          document.getElementById('featured-slot').remove();
-          document.getElementById('grid-slot').remove();
-          document.getElementById('empty-slot').classList.remove('hidden');
-        });
+      })();
     </script>
 
 </body>
