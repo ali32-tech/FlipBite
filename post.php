@@ -154,6 +154,26 @@ if ($post !== null) {
     .cta-band__btn:hover { background: #1E293B; transform: translateY(-2px); box-shadow: 0 12px 28px rgba(15, 23, 42, .18); }
     @media (max-width: 520px) { .cta-band__inner { padding: 72px 20px 80px; } .cta-band__text { font-size: 16px; } }
 
+    .post-article { padding-bottom: 128px; }
+    @media (max-width: 620px) { .post-article { padding-bottom: 88px; } }
+    .rel { padding: 120px 0 128px; }
+    .rel__inner { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+    .rel__title { font-size: clamp(34px, 5vw, 60px); font-weight: 800; line-height: 1.05; letter-spacing: -.03em; color: #0f172a; margin: 0 0 56px; }
+    .rel__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+    .rel-card { display: block; background: #fff; border: 1px solid #e2e8f0; border-radius: 24px; overflow: hidden; transition: transform .3s, box-shadow .3s, border-color .3s; }
+    .rel-card:hover { transform: translateY(-4px); border-color: rgba(16, 185, 129, .35); box-shadow: 0 20px 50px rgba(15, 23, 42, .08); }
+    .rel-card__cover { position: relative; aspect-ratio: 16 / 10; background: #F1F5F9; overflow: hidden; }
+    .rel-card__cover img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s; }
+    .rel-card:hover .rel-card__cover img { transform: scale(1.03); }
+    .rel-card__ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: rgba(255, 255, 255, .35); background: linear-gradient(135deg, #0f172a 0%, #134e4a 55%, #10B981 130%); }
+    .rel-card__body { padding: 24px 24px 26px; }
+    .rel-card__cat { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #475569; margin-bottom: 12px; }
+    .rel-card__title { font-size: 21px; font-weight: 700; line-height: 1.3; letter-spacing: -.01em; color: #0f172a; margin: 0 0 14px; transition: color .2s; }
+    .rel-card:hover .rel-card__title { color: #047857; }
+    .rel-card__meta { font-size: 14px; color: #64748B; }
+    @media (max-width: 960px) { .rel__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 620px) { .rel { padding: 80px 0 96px; } .rel__title { margin-bottom: 36px; } .rel__grid { grid-template-columns: minmax(0, 1fr); } }
+
     html { scroll-behavior: smooth; }
     #article-body h2, #article-body h3, #article-body h4 { scroll-margin-top: 110px; }
     .post-layout { max-width: 768px; margin: 0 auto; }
@@ -253,7 +273,7 @@ if ($post !== null) {
     </div>
 
     <!-- ARTICLE -->
-    <article class="pt-[200px] <?= $post !== null ? 'pb-[96px]' : 'pb-[160px]' ?> px-4">
+    <article class="pt-[200px] <?= $post !== null ? 'post-article' : 'pb-[160px]' ?> px-4">
       <div class="post-wide">
       <nav aria-label="Breadcrumb" class="fade-in-up text-[#475569] text-[14px] font-medium mb-[32px]">
         <ol class="flex flex-wrap items-center gap-[8px]">
@@ -379,23 +399,6 @@ if ($post !== null) {
           </div>
         </section>
 <?php endif; ?>
-<?php
-        $related = array_values(array_filter(fb_all_posts(), fn($p) => $p['slug'] !== $post['slug']));
-        $related = array_slice($related, 0, 3);
-        if ($related):
-?>
-        <section class="mt-[64px] pt-[32px] border-t border-[#e2e8f0]" aria-label="More articles">
-          <h2 class="text-[#0f172a] text-[22px] font-bold mb-[16px]">Keep reading</h2>
-          <ul class="flex flex-col gap-[14px]">
-<?php foreach ($related as $r): ?>
-            <li>
-              <a href="/blog/<?= fb_h(rawurlencode($r['slug'])) ?>" class="text-[#0f172a] font-bold text-[17px] hover:text-[#10B981] transition-colors"><?= fb_h($r['title']) ?></a>
-              <p class="text-[#475569] text-[15px] leading-[1.6]"><?= fb_h($r['excerpt']) ?></p>
-            </li>
-<?php endforeach; ?>
-          </ul>
-        </section>
-<?php endif; ?>
         </div>
       </div>
 <?php endif; ?>
@@ -410,6 +413,44 @@ if ($post !== null) {
         <a href="/contact" class="cta-band__btn">Request a free audit</a>
       </div>
     </section>
+
+<?php
+    $related = array_values(array_filter(fb_all_posts(), fn($p) => $p['slug'] !== $post['slug']));
+    usort($related, fn($a, $b) => (($b['category'] === $post['category']) <=> ($a['category'] === $post['category'])));
+    $related = array_slice($related, 0, 3);
+    if ($related):
+?>
+    <!-- Other articles -->
+    <section class="rel" aria-labelledby="rel-title">
+      <div class="rel__inner">
+        <h2 id="rel-title" class="rel__title">Other articles you may like</h2>
+        <div class="rel__grid">
+<?php foreach ($related as $r):
+        $rts = strtotime($r['date']);
+        $rwhen = $rts ? date('M j, Y', $rts) : '';
+        $rcat = $r['category'] !== '' ? $r['category'] : 'General';
+?>
+          <a href="/blog/<?= fb_h(rawurlencode($r['slug'])) ?>" class="rel-card">
+            <div class="rel-card__cover">
+<?php if ($r['image'] !== ''): ?>
+              <img src="/<?= fb_h(ltrim($r['image'], '/')) ?>" alt="<?= fb_h($r['title']) ?>" loading="lazy">
+<?php else: ?>
+              <div class="rel-card__ph" aria-hidden="true">
+                <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+              </div>
+<?php endif; ?>
+            </div>
+            <div class="rel-card__body">
+              <div class="rel-card__cat"><?= fb_h($rcat) ?></div>
+              <h3 class="rel-card__title"><?= fb_h($r['title']) ?></h3>
+              <div class="rel-card__meta"><?= fb_h($rwhen) ?> &middot; <?= (int) $r['read_time'] ?> min read</div>
+            </div>
+          </a>
+<?php endforeach; ?>
+        </div>
+      </div>
+    </section>
+<?php endif; ?>
 <?php endif; ?>
 
     <!-- Footer -->
