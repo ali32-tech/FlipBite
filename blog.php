@@ -112,6 +112,7 @@ $graph = [
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/site.css?v=20261206">
+  <link rel="stylesheet" href="/assets/footer.css?v=20261216">
   <style>
     [hidden] { display: none !important; }
     .bl-wrap { max-width: 72rem; margin: 0 auto; padding: 0 16px; }
@@ -265,49 +266,71 @@ $graph = [
 <?php endif; ?>
 
     <!-- Footer -->
-    <footer class="bg-[#F8FAFC] py-[80px] border-t border-[#e2e8f0] z-30">
-      <div class="max-w-6xl mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-[48px]">
-        <div class="md:col-span-2">
-          <div class="flex items-center gap-[12px] mb-[20px]">
-            <div class="w-[28px] h-[28px] flex items-center justify-center shrink-0">
-               <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full drop-shadow-[0_4px_10px_rgba(16,185,129,0.2)]">
-                 <path d="M20 4L36 20L20 36L4 20L20 4Z" fill="url(#brandGrad2)" fill-opacity="0.15" stroke="url(#brandGrad2)" stroke-width="3" stroke-linejoin="round" class="animate-pulse"/>
-                 <path d="M12 20L20 12L28 20" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                 <path d="M16 24L20 20L24 24" stroke="#3B82F6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                 <circle cx="20" cy="20" r="2" fill="#10B981"/>
-                 <defs>
-                   <linearGradient id="brandGrad2" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-                     <stop stop-color="#10B981"/>
-                     <stop offset="1" stop-color="#3B82F6"/>
-                   </linearGradient>
-                 </defs>
-               </svg>
-            </div>
-            <h3 class="text-[#0f172a] text-[20px] font-bold tracking-tight">FlipBite</h3>
-          </div>
-          <p class="text-[#475569] text-[15px] leading-relaxed max-w-[320px]">Listicle and roundup placements that help your brand get cited in AI-generated answers.</p>
+  <footer class="ft">
+    <div class="ft__inner">
+      <div class="ft__cols">
+        <div class="ft__brand">
+          <a href="/" class="ft__logo" aria-label="FlipBite home">
+            <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M20 4L36 20L20 36L4 20L20 4Z" fill="url(#brandGrad2)" fill-opacity="0.15" stroke="url(#brandGrad2)" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M12 20L20 12L28 20" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M16 24L20 20L24 24" stroke="#3B82F6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="20" cy="20" r="2" fill="#10B981"/>
+              <defs>
+                <linearGradient id="brandGrad2" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#10B981"/>
+                  <stop offset="1" stop-color="#3B82F6"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <span>FlipBite</span>
+          </a>
+          <p>Listicle and roundup placements that help your brand get cited in AI-generated answers.</p>
         </div>
-        <div>
-          <h4 class="text-[#0f172a] font-bold text-[13px] uppercase tracking-[0.1em] mb-[24px]">Capabilities</h4>
-          <ul class="flex flex-col gap-[16px]">
-            <li><a href="/listicles" class="text-[#475569] hover:text-[#10B981] transition-colors text-[15px] font-medium">Listicle Placements</a></li>
-          <li><a href="/roundups" class="text-[#475569] hover:text-[#10B981] transition-colors text-[15px] font-medium">Roundup Placements</a></li>
-          <li><a href="/link-building" class="text-[#475569] hover:text-[#10B981] transition-colors text-[15px] font-medium">Link Building</a></li>
-            <li><a href="/influencer-marketing" class="text-[#475569] hover:text-[#10B981] transition-colors text-[15px] font-medium">Influencer Marketing</a></li>
+        <nav class="ft__col" aria-label="Services">
+          <h4>Capabilities</h4>
+          <ul>
+            <li><a href="/listicles">Listicle Placements</a></li>
+            <li><a href="/roundups">Roundup Placements</a></li>
+            <li><a href="/link-building">Link Building</a></li>
+            <li><a href="/influencer-marketing">Influencer Marketing</a></li>
           </ul>
-        </div>
-        <div>
-          <h4 class="text-[#0f172a] font-bold text-[13px] uppercase tracking-[0.1em] mb-[24px]">Connect</h4>
-          <ul class="flex flex-col gap-[16px]">
-            <li><a href="/contact" class="text-[#475569] hover:text-[#10B981] transition-colors text-[15px] font-medium">Free Citation Audit</a></li>
-            <li><a href="/blog" class="text-[#475569] hover:text-[#10B981] transition-colors text-[15px] font-medium">Blog</a></li>
+        </nav>
+        <nav class="ft__col" aria-label="Resources">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="/blog">Blog</a></li>
+            <li><a href="/feed.xml">RSS feed</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
           </ul>
-        </div>
+        </nav>
+        <nav class="ft__col" aria-label="Get started">
+          <h4>Connect</h4>
+          <ul>
+            <li><a href="/contact">Free Citation Audit</a></li>
+            <li><a href="/contact">Contact</a></li>
+          </ul>
+        </nav>
       </div>
-      <div class="max-w-6xl mx-auto px-4 mt-[80px] pt-[32px] border-t border-[#E2E8F0] flex flex-col md:flex-row justify-between items-center gap-[16px]">
-        <div class="text-[#475569] text-[14px] font-medium">&copy; 2026 FlipBite. All rights reserved.</div>
+      <div class="ft__mark" aria-hidden="true">
+        <svg viewBox="0 0 1000 285" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg" focusable="false">
+          <defs>
+            <linearGradient id="ftMarkGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#BFEBDD" stop-opacity=".75"/>
+              <stop offset="1" stop-color="#8DB8FB" stop-opacity=".95"/>
+            </linearGradient>
+          </defs>
+          <text x="0" y="228" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="url(#ftMarkGrad)">flipbite</text>
+        </svg>
       </div>
-    </footer>
+    </div>
+    <div class="ft__bar">
+      <div class="ft__barin">
+        <span>&copy; 2026 FlipBite. All rights reserved.</span>
+        <span><a href="/blog">Blog</a> &middot; <a href="/contact">Contact</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/llms.txt">llms.txt</a></span>
+      </div>
+    </div>
+  </footer>
 
     <!-- Mobile menu toggle -->
     <script>
