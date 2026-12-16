@@ -146,6 +146,14 @@ if ($post !== null) {
     .key-points a { color: #14532D; text-decoration: underline; }
     @media (max-width: 520px) { .key-points { padding: 24px; } }
 
+    .cta-band { background: linear-gradient(135deg, #D1FAE5 0%, #DDEBFF 100%); }
+    .cta-band__inner { max-width: 52rem; margin: 0 auto; padding: 96px 16px 104px; text-align: center; }
+    .cta-band__title { font-size: clamp(30px, 4.4vw, 52px); font-weight: 800; line-height: 1.1; letter-spacing: -.025em; color: #0f172a; margin: 0 auto 20px; max-width: 16em; }
+    .cta-band__text { font-size: 18px; line-height: 1.6; color: #1e293b; max-width: 36rem; margin: 0 auto 36px; }
+    .cta-band__btn { display: inline-block; background: #111827; color: #fff; font-size: 16px; font-weight: 600; padding: 16px 32px; border-radius: 14px; text-decoration: none; transition: background .2s, transform .2s, box-shadow .2s; }
+    .cta-band__btn:hover { background: #1E293B; transform: translateY(-2px); box-shadow: 0 12px 28px rgba(15, 23, 42, .18); }
+    @media (max-width: 520px) { .cta-band__inner { padding: 72px 20px 80px; } .cta-band__text { font-size: 16px; } }
+
     html { scroll-behavior: smooth; }
     #article-body h2, #article-body h3, #article-body h4 { scroll-margin-top: 110px; }
     .post-layout { max-width: 768px; margin: 0 auto; }
@@ -245,7 +253,7 @@ if ($post !== null) {
     </div>
 
     <!-- ARTICLE -->
-    <article class="pt-[200px] pb-[160px] px-4">
+    <article class="pt-[200px] <?= $post !== null ? 'pb-[96px]' : 'pb-[160px]' ?> px-4">
       <div class="post-wide">
       <nav aria-label="Breadcrumb" class="fade-in-up text-[#475569] text-[14px] font-medium mb-[32px]">
         <ol class="flex flex-wrap items-center gap-[8px]">
@@ -388,20 +396,21 @@ if ($post !== null) {
           </ul>
         </section>
 <?php endif; ?>
-        <aside class="mt-[64px] pt-[32px] border-t border-[#e2e8f0]" aria-label="Related services">
-          <h2 class="text-[#0f172a] text-[22px] font-bold mb-[12px]">Explore FlipBite services</h2>
-          <p class="text-[#475569] text-[16px] leading-[1.8]">
-            <a href="/listicles" class="text-[#10B981] font-medium hover:underline">Listicle placements</a>,
-            <a href="/roundups" class="text-[#10B981] font-medium hover:underline">roundup placements</a>,
-            <a href="/link-building" class="text-[#10B981] font-medium hover:underline">link building</a> and
-            <a href="/influencer-marketing" class="text-[#10B981] font-medium hover:underline">influencer marketing</a>.
-            Want to see where your brand stands? <a href="/contact" class="text-[#10B981] font-medium hover:underline">Request a free citation audit</a>.
-          </p>
-        </aside>
         </div>
       </div>
 <?php endif; ?>
     </article>
+
+<?php if ($post !== null): ?>
+    <!-- CTA -->
+    <section class="cta-band" aria-labelledby="cta-title">
+      <div class="cta-band__inner">
+        <h2 id="cta-title" class="cta-band__title">See where your brand stands in AI answers</h2>
+        <p class="cta-band__text">Request a free citation audit to see how AI engines cite your brand today.</p>
+        <a href="/contact" class="cta-band__btn">Request a free audit</a>
+      </div>
+    </section>
+<?php endif; ?>
 
     <!-- Footer -->
   <footer class="ft">
