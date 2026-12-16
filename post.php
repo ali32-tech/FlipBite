@@ -438,8 +438,6 @@ if ($post !== null) {
           <h4>Resources</h4>
           <ul>
             <li><a href="/blog">Blog</a></li>
-            <li><a href="/feed.xml">RSS feed</a></li>
-            <li><a href="/llms.txt">llms.txt</a></li>
           </ul>
         </nav>
         <nav class="ft__col" aria-label="Get started">
@@ -465,7 +463,7 @@ if ($post !== null) {
     <div class="ft__bar">
       <div class="ft__barin">
         <span>&copy; 2026 FlipBite. All rights reserved.</span>
-        <span><a href="/blog">Blog</a> &middot; <a href="/contact">Contact</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/llms.txt">llms.txt</a></span>
+        <span><a href="/blog">Blog</a> &middot; <a href="/contact">Contact</a></span>
       </div>
     </div>
   </footer>
