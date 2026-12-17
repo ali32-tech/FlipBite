@@ -285,17 +285,6 @@ if ($post !== null) {
     <!-- ARTICLE -->
     <article class="pt-[200px] <?= $post !== null ? 'post-article' : 'pb-[160px]' ?> px-4">
       <div class="post-wide">
-      <nav aria-label="Breadcrumb" class="fade-in-up text-[#475569] text-[14px] font-medium mb-[32px]">
-        <ol class="flex flex-wrap items-center gap-[8px]">
-          <li><a href="/" class="hover:text-[#0f172a] transition-colors">Home</a></li>
-          <li aria-hidden="true">/</li>
-          <li><a href="/blog" class="hover:text-[#0f172a] transition-colors">Blog</a></li>
-<?php if ($post !== null): ?>
-          <li aria-hidden="true">/</li>
-          <li aria-current="page" class="text-[#0f172a] truncate max-w-[260px] md:max-w-none"><?= fb_h($post['title']) ?></li>
-<?php endif; ?>
-        </ol>
-      </nav>
 
 <?php if ($post === null): ?>
       <div class="text-center py-[80px]">
