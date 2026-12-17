@@ -5,6 +5,16 @@
 require __DIR__ . '/posts-lib.php';
 
 $slug = isset($_GET['slug']) && is_string($_GET['slug']) ? $_GET['slug'] : '';
+
+// Legacy URL (/post?slug=X or /post.php?slug=X) that .htaccess could not map directly, e.g. a slug
+// with capitals or underscores: clean it up and send a permanent redirect to /blog/<slug>.
+$reqPath = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH);
+if (strpos($reqPath, '/blog/') !== 0) {
+    $clean = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($slug)), '-');
+    header('Location: ' . ($clean !== '' ? '/blog/' . $clean : '/blog'), true, 301);
+    exit;
+}
+
 $post = fb_get_post($slug);
 
 if ($post === null) {
