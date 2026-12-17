@@ -5,6 +5,16 @@
 require __DIR__ . '/posts-lib.php';
 
 $slug = isset($_GET['slug']) && is_string($_GET['slug']) ? $_GET['slug'] : '';
+
+// Legacy URL (/post?slug=X or /post.php?slug=X) that .htaccess could not map directly, e.g. a slug
+// with capitals or underscores: clean it up and send a permanent redirect to /blog/<slug>.
+$reqPath = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH);
+if (strpos($reqPath, '/blog/') !== 0) {
+    $clean = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($slug)), '-');
+    header('Location: ' . ($clean !== '' ? '/blog/' . $clean : '/blog'), true, 301);
+    exit;
+}
+
 $post = fb_get_post($slug);
 
 if ($post === null) {
@@ -275,17 +285,6 @@ if ($post !== null) {
     <!-- ARTICLE -->
     <article class="pt-[200px] <?= $post !== null ? 'post-article' : 'pb-[160px]' ?> px-4">
       <div class="post-wide">
-      <nav aria-label="Breadcrumb" class="fade-in-up text-[#475569] text-[14px] font-medium mb-[32px]">
-        <ol class="flex flex-wrap items-center gap-[8px]">
-          <li><a href="/" class="hover:text-[#0f172a] transition-colors">Home</a></li>
-          <li aria-hidden="true">/</li>
-          <li><a href="/blog" class="hover:text-[#0f172a] transition-colors">Blog</a></li>
-<?php if ($post !== null): ?>
-          <li aria-hidden="true">/</li>
-          <li aria-current="page" class="text-[#0f172a] truncate max-w-[260px] md:max-w-none"><?= fb_h($post['title']) ?></li>
-<?php endif; ?>
-        </ol>
-      </nav>
 
 <?php if ($post === null): ?>
       <div class="text-center py-[80px]">

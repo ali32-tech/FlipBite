@@ -14,17 +14,22 @@ RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
 # so Google drops them faster than a plain 404. /feed.xml is not matched.
 RewriteRule ^(wp-[^/]+|xmlrpc\.php|hello-world|category|author|tag|page|comments/feed)(/|$) - [G,L]
 
-# Trailing slash -> no trailing slash (skips real directories such as the admin folder)
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^(.+)/$ /$1 [R=301,L]
-
-# Old blog post URLs: /post?slug=my-post -> /blog/my-post (301)
+# Old blog post URLs: /post?slug=my-post -> /blog/my-post (one 301, query string dropped).
+# Kept above the trailing-slash rule so /post/?slug=my-post is also a single hop.
 RewriteCond %{QUERY_STRING} (?:^|&)slug=([a-z0-9-]+)(?:&|$)
 RewriteRule ^post/?$ /blog/%1? [R=301,L]
-RewriteRule ^post/?$ /blog [R=301,L]
 RewriteCond %{THE_REQUEST} \s/+post\.php[\s?] [NC]
 RewriteCond %{QUERY_STRING} (?:^|&)slug=([a-z0-9-]+)(?:&|$)
 RewriteRule ^post\.php$ /blog/%1? [R=301,L]
+# Any other slug value (capitals, underscores, encoded characters): post.php cleans it up and 301s
+RewriteCond %{QUERY_STRING} (?:^|&)slug=
+RewriteRule ^post/?$ post.php [L]
+# No slug at all: send to the blog index
+RewriteRule ^post/?$ /blog? [R=301,L]
+
+# Trailing slash -> no trailing slash (skips real directories such as the admin folder)
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.+)/$ /$1 [R=301,L]
 
 # Clean blog post URLs: /blog/my-post is served by post.php
 RewriteRule ^blog/([a-z0-9-]+)$ post.php?slug=$1 [L,QSA]
